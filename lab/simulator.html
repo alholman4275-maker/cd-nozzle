@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual lab: CD Nozzle Flow Simulator | CD Nozzle Lab</title>
+<meta name="description" content="Interactive compressible-flow simulator for the Tennessee Tech Mach 2 converging-diverging nozzle: flow regime, simulated schlieren and numbers.">
+<meta name="theme-color" content="#4B2E83">
+<link rel="icon" href="../img/tech-seal-purple.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "PT Sans"; src: url("../fonts/pt-sans-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "PT Sans"; src: url("../fonts/pt-sans-700.woff2") format("woff2"); font-weight: 600 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Arvo"; src: url("../fonts/arvo-700.woff2") format("woff2"); font-weight: 600 700; font-style: normal; font-display: swap; }
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--accent); text-decoration: none; align-self: flex-start; }
+.back:hover { text-decoration: underline; }
+.wip { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #FFF3C4; color: #5C4300; border: 1px solid #E8C547; }
+</style>
+<style>
+:root {
+  /* Layout: instrument panel. Control rail on the left; main column reads verdict -> regime map -> schlieren -> nozzle -> numbers. */
+  --bg: #eceef2;
+  --panel: #ffffff;
+  --ink: #14171c;
+  --ink-2: #4a515c;
+  --muted: #5F6670;
+  --line: #dcdfe5;
+  --accent: #753BBD;
+  --accent-soft: #EFE7F8;
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --ref: #a2a8b2;
+  --grid: #e7e9ed;
+  --axis: #c3c7ce;
+  --r-sub: #e4e6ea;
+  --r-shock: #c9cdd4;
+  --r-overS: #1c5cab;
+  --r-over: #86b6ef;
+  --r-design: #f0efec;
+  --r-under: #f3a59b;
+  --r-underS: #c8372f;
+  --warn: #fab219;
+  --crit: #d03b3b;
+  --good: #0ca30c;
+  --font-display: "Arvo", Rockwell, Georgia, serif;
+  --font-body: "PT Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101216; --panel: #191c21; --ink: #eef0f3; --ink-2: #b9bfc8; --muted: #8a919c;
+    --line: #2c3038; --accent: #5b9cf0; --accent-soft: #1d2a3d; --series-1: #3987e5; --series-2: #d95926;
+    --ref: #6b727d; --grid: #262a31; --axis: #3a3f48;
+    --r-sub: #2e3239; --r-shock: #4a505a; --r-overS: #3987e5; --r-over: #1d3f6b; --r-design: #383835;
+    --r-under: #6b2a26; --r-underS: #e66767;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101216; --panel: #191c21; --ink: #eef0f3; --ink-2: #b9bfc8; --muted: #8a919c;
+  --line: #2c3038; --accent: #5b9cf0; --accent-soft: #1d2a3d; --series-1: #3987e5; --series-2: #d95926;
+  --ref: #6b727d; --grid: #262a31; --axis: #3a3f48;
+  --r-sub: #2e3239; --r-shock: #4a505a; --r-overS: #3987e5; --r-over: #1d3f6b; --r-design: #383835;
+  --r-under: #6b2a26; --r-underS: #e66767;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: 0.005em; }
+h1 { font-size: 26px; line-height: 1.15; }
+h2 { font-size: 19px; }
+h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); font-weight: 600; }
+p { margin: 0; }
+.num, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.app { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; padding: 20px; max-width: 1480px; margin: 0 auto; align-items: start; }
+@media (max-width: 960px) { .app { grid-template-columns: minmax(0, 1fr); padding: 16px; } }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.controls { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 0; max-height: calc(100vh - 40px); overflow-y: auto; }
+@media (max-width: 960px) { .controls { position: static; max-height: none; } }
+.cgroup { padding: 16px 18px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.cgroup:last-child { border-bottom: 0; }
+.brand { padding: 18px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.brand p { color: var(--ink-2); font-size: 13px; }
+
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 5px 10px; border-radius: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.field label { font-size: 13px; color: var(--ink); }
+.field .hint { font-size: 12px; color: var(--muted); }
+.field .val { display: flex; align-items: baseline; gap: 4px; }
+.field input[type=number] { width: 76px; font-family: var(--font-mono); font-size: 13px; text-align: right; padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); color: var(--ink); }
+.field .unit { font-size: 12px; color: var(--muted); min-width: 30px; }
+input[type=range] { width: 100%; accent-color: var(--accent); margin: 2px 0 0; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { font: inherit; font-size: 13px; border: 0; background: var(--panel); color: var(--ink-2); padding: 5px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.check { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.derived { font-size: 12px; color: var(--ink-2); }
+
+main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+section.panel { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.sec-head p { color: var(--ink-2); font-size: 13px; }
+
+.verdict { display: grid; grid-template-columns: 6px minmax(0, 1fr); gap: 0 16px; }
+.stripe { border-radius: 3px; background: var(--r-under); }
+.verdict-body { display: flex; flex-direction: column; gap: 10px; }
+.pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 600; font-size: 20px; }
+.explain { color: var(--ink-2); max-width: 75ch; }
+.flag { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); font-size: 13px; }
+.flag .ico { flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 12px; color: #0b0b0b; }
+.flag.warn .ico { background: var(--warn); }
+.flag.crit .ico { background: var(--crit); color: #fff; }
+.flag.info .ico { background: var(--accent); color: #fff; }
+.flag[hidden] { display: none; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(156px, 1fr)); gap: 10px; }
+.tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.tile .k { font-size: 12px; color: var(--ink-2); }
+.tile .v { font-family: var(--font-mono); font-size: 20px; white-space: nowrap; font-weight: 500; line-height: 1.2; }
+.tile .s { font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+
+.chart-host { position: relative; width: 100%; }
+.chart-host svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font-family: var(--font-body); fill: var(--ink-2); }
+svg .t-muted { fill: var(--muted); }
+svg .t-ink { fill: var(--ink); }
+svg .mono { font-family: var(--font-mono); }
+
+.schl-wrap { position: relative; width: 100%; border-radius: 8px; overflow: hidden; background: #8e9093; }
+.schl-wrap canvas { display: block; width: 100%; height: auto; }
+.schl-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.schl-labels { position: absolute; inset: 0; pointer-events: none; }
+.chip { position: absolute; transform: translate(-50%, -50%); background: rgba(14, 16, 20, 0.78); color: #f3f4f6; font-size: 12px; line-height: 1.25; padding: 3px 7px; border-radius: 4px; white-space: nowrap; }
+.chip.l { transform: translate(0, -50%); }
+@media (max-width: 640px) { .chip { font-size: 10px; padding: 2px 5px; } .chip.lab, #schl-svg .lead { display: none; } }
+.chip.r { transform: translate(-100%, -50%); }
+.schl-row { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 720px) { .schl-row { grid-template-columns: minmax(0, 1fr); } }
+figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+figure img { width: 100%; border-radius: 8px; display: block; }
+figcaption { font-size: 12px; color: var(--ink-2); }
+.notes { display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--ink-2); max-width: 70ch; }
+.notes strong { color: var(--ink); font-weight: 600; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--series-1); }
+.sw.ref { border-top-color: var(--ref); }
+.sw.ref2 { border-top: 2px dashed var(--ref); }
+.sw.dot { width: 10px; height: 10px; border: 2px solid var(--series-2); border-radius: 50%; }
+.sw.tap { width: 10px; height: 10px; background: var(--series-1); border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--series-1); border-radius: 50%; }
+
+.tooltip { position: fixed; pointer-events: none; z-index: 10; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; font-size: 12px; line-height: 1.45; box-shadow: 0 4px 14px rgba(0,0,0,0.12); max-width: 260px; }
+.tooltip[hidden] { display: none; }
+.tooltip b { font-weight: 600; }
+
+.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px 28px; }
+.kv table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.kv caption { text-align: left; font-family: var(--font-display); font-weight: 600; font-size: 14px; padding-bottom: 6px; color: var(--ink); }
+.kv td { padding: 5px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.kv td:first-child { color: var(--ink-2); padding-right: 12px; }
+.kv td:last-child { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.assume { font-size: 13px; color: var(--ink-2); padding-left: 18px; margin: 0; display: flex; flex-direction: column; gap: 6px; max-width: 95ch; }
+.err { color: var(--crit); font-size: 12px; }
+.cg-title { font-family: var(--font-display); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); font-weight: 600; }
+.btn, .seg button { min-height: 36px; }
+.field input[type=number] { min-height: 30px; }
+input[type=range] { min-height: 28px; }
+.check { min-height: 32px; }
+.check input { width: 20px; height: 20px; }
+@media (pointer: coarse) { .btn, .seg button { min-height: 44px; } .field input[type=number] { min-height: 44px; } input[type=range] { min-height: 44px; } .check { min-height: 44px; } .check input { width: 24px; height: 24px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="controls panel" aria-label="Simulation inputs">
+    <div class="brand">
+      <a class="back" href="../index.html#lab" target="_top">&larr; Back to the CD Nozzle Lab site</a>
+      <h1>CD Nozzle Flow Simulator</h1>
+      <p>ME senior design rig: rectangular Mach 2 nozzle on shop air, exhausting to atmosphere. Air, γ = 1.4, R = 287 J/kg·K.</p>
+    </div>
+    <div class="cgroup">
+      <h2 class="cg-title">Operating point</h2>
+      <div class="presets" id="presets"></div>
+      <div id="g-op"></div>
+    </div>
+    <div class="cgroup">
+      <h2 class="cg-title">Nozzle geometry</h2>
+      <div id="g-geo"></div>
+      <p class="derived" id="geo-derived"></p>
+      <p class="err" id="geo-err" hidden></p>
+    </div>
+    <div class="cgroup">
+      <h2 class="cg-title">Schlieren view</h2>
+      <div class="field">
+        <div class="top"><label>Knife-edge orientation</label></div>
+        <div class="seg" role="group" aria-label="Knife-edge orientation">
+          <button id="knife-h" type="button" aria-pressed="true">Horizontal</button>
+          <button id="knife-v" type="button" aria-pressed="false">Vertical</button>
+        </div>
+      </div>
+      <div id="g-schl"></div>
+      <label class="check"><input type="checkbox" id="show-labels" checked> Show wave labels</label>
+    </div>
+    <div class="cgroup">
+      <h2 class="cg-title">Test-day check</h2>
+      <div class="field">
+        <div class="top"><label for="measured">Measured wall-tap pressure</label>
+          <span class="val"><input type="number" id="measured" step="0.01" placeholder="—"><span class="unit">psia</span></span></div>
+        <span class="hint">Optional. Plots your DAQ reading against the prediction at the tap.</span>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <section class="panel" aria-labelledby="verdict-title">
+      <div class="verdict">
+        <div class="stripe" id="stripe"></div>
+        <div class="verdict-body">
+          <span class="pill" id="verdict-title"></span>
+          <p class="explain" id="explain"></p>
+          <div class="flag warn" id="flag-sep" hidden><span class="ico">!</span><span id="flag-sep-text"></span></div>
+          <div class="flag info" id="flag-photo" hidden><span class="ico">i</span><span id="flag-photo-text"></span></div>
+          <div class="flag crit" id="flag-meas" hidden><span class="ico">!</span><span id="flag-meas-text"></span></div>
+          <div class="tiles" id="tiles"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="map-title">
+      <div class="sec-head">
+        <h2 id="map-title">Flow regime vs. nozzle stagnation pressure</h2>
+        <p>Click the bar to set P₀. Thresholds update with barometer, geometry and boundary-layer loss.</p>
+      </div>
+      <div class="chart-host" id="map"></div>
+      <div class="legend" id="map-legend"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="schl-title">
+      <div class="sec-head">
+        <h2 id="schl-title">Simulated schlieren of the exhaust jet</h2>
+        <p id="schl-sub"></p>
+      </div>
+      <div class="schl-wrap" id="schl-wrap">
+        <canvas id="schl" aria-label="Simulated schlieren image of the jet"></canvas>
+        <svg id="schl-svg" aria-hidden="true"></svg>
+        <div class="schl-labels" id="schl-labels"></div>
+      </div>
+      <div class="schl-row">
+        <figure>
+          <img id="photo" alt="Team schlieren photo of the nozzle exhaust showing crossing shock-cell lines" src="data:image/jpeg;base64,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">
+          <figcaption>Your 11/04 schlieren photo. Compressor at 130 psig; barometer not recorded.</figcaption>
+        </figure>
+        <div class="notes" id="schl-notes"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="noz-title">
+      <div class="sec-head">
+        <h2 id="noz-title">Inside the nozzle</h2>
+        <p>Hover to read local conditions. Heights are not to scale.</p>
+      </div>
+      <div class="legend" id="noz-legend"></div>
+      <div class="chart-host" id="noz"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="num-title">
+      <div class="sec-head"><h2 id="num-title">Numbers at this operating point</h2></div>
+      <div class="kv" id="kv"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="as-title">
+      <div class="sec-head"><h2 id="as-title">Assumptions and limits</h2></div>
+      <ul class="assume">
+        <li>Steady quasi-1-D flow, isentropic except across normal shocks. Inviscid core; the boundary layer enters only through the effective-area loss you set, which grows linearly from zero at the throat to the slider value at the exit. Throat area (and so mass flow) is not reduced; no discharge coefficient.</li>
+        <li>Geometry follows Nozzle_Planar_V3: a planar nozzle of constant width with the converging and contoured divergent walls taken from the CAD profile (scaled to the areas and lengths entered), then a straight constant-area duct to the exit plane. Upstream of the 12.7 mm settling section (the round-to-rectangle inlet transition) is not drawn.</li>
+        <li>The straight duct is inviscid here, so the Mach number stays constant along it. With friction (Fanno flow, not included yet) the supersonic flow slows along the duct: for a Fanning friction factor of 0.003–0.005, the tap at 35.65 mm reads roughly 4–7% above the values shown and the exit Mach number drops to about 1.87–1.94.</li>
+        <li>Jet model: linear (Prandtl) shock-cell structure of a planar jet. Lip wave angles use the exact oblique-shock and Prandtl–Meyer relations; cells repeat at L = 2hⱼ√(Mⱼ² − 1) and fade downstream. A near-square exit gives shorter cells; Tam's finite-aspect-ratio estimate is listed in the numbers. Wave paths between reflections are straight-line approximations, not a method-of-characteristics solution.</li>
+        <li>Mach reflection uses the detachment criterion at the exit Mach number. The Mach-disk size is illustrative. Underexpanded Mach disks are taken to appear above pₑ/pₐ ≈ 2 (empirical).</li>
+        <li>Separation is flagged, not modeled: possible below pₑ/pₐ = 0.4 and likely below 0.25 (Summerfield-type criterion). When the nozzle separates, the 1-D exit values here do not apply.</li>
+        <li>Schlieren brightness is proportional to the density-gradient component across the knife edge, with saturation. Ambient temperature is taken equal to T₀. Moving the knife edge to the other side of the focus inverts the shading.</li>
+        <li>Air demand is the steady value. Storage tanks blow down during a run, so P₀ falls with time unless the compressor keeps up. Rayleigh (heat addition) flow is not included yet.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+<div class="tooltip" id="tip" hidden></div>
+<script>
+/* Compressible-flow relations for the CD nozzle simulator.
+   Calorically perfect air: gamma = 1.4, R = 287 J/(kg K). Pressures in psia unless noted. */
+const PHYS = (() => {
+  const G = 1.4, R = 287.0, PSI = 6894.757;
+  const gm1 = G - 1, gp1 = G + 1;
+  const RHO_STD = 1.2041;          // kg/m^3 at 20 C, 1 atm (SCFM basis)
+  const M3S_TO_CFM = 2118.88;
+  const RECOVERY = 0.85;           // recovery factor used in the project notes
+  const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+
+  const T0T = M => 1 + 0.5 * gm1 * M * M;                       // T0/T
+  const p_p0 = M => Math.pow(T0T(M), -G / gm1);
+  const AR = M => (1 / M) * Math.pow((2 / gp1) * T0T(M), gp1 / (2 * gm1));
+  const M_from_pp0 = r => Math.sqrt((2 / gm1) * (Math.pow(r, -gm1 / G) - 1));
+  const mu = M => Math.asin(1 / M);
+
+  function bisect(f, a, b, n = 80) {
+    let fa = f(a);
+    for (let i = 0; i < n; i++) {
+      const m = 0.5 * (a + b), fm = f(m);
+      if ((fm > 0) === (fa > 0)) { a = m; fa = fm; } else { b = m; }
+    }
+    return 0.5 * (a + b);
+  }
+  function M_from_AR(ar, supersonic) {
+    if (ar <= 1) return 1;
+    return supersonic ? bisect(M => AR(M) - ar, 1, 12) : bisect(M => AR(M) - ar, 1e-7, 1);
+  }
+  // Normal shock
+  function ns(M1) {
+    const s = M1 * M1;
+    const p21 = 1 + (2 * G / gp1) * (s - 1);
+    const r21 = gp1 * s / (gm1 * s + 2);
+    const M2 = Math.sqrt((1 + 0.5 * gm1 * s) / (G * s - 0.5 * gm1));
+    const p0r = Math.pow(r21, G / gm1) * Math.pow(1 / p21, 1 / gm1);
+    return { p21, r21, M2, p0r };
+  }
+  // Prandtl-Meyer function (rad)
+  function nu(M) {
+    if (M <= 1) return 0;
+    const k = Math.sqrt(gp1 / gm1), q = Math.sqrt(M * M - 1);
+    return k * Math.atan(q / k) - Math.atan(q);
+  }
+  // Oblique shock: deflection for wave angle beta
+  function theta(M, b) {
+    const s = M * M * Math.sin(b) ** 2;
+    return Math.atan(2 / Math.tan(b) * (s - 1) / (M * M * (G + Math.cos(2 * b)) + 2));
+  }
+  const thmaxCache = new Map();
+  function thetaMax(M) {
+    const key = Math.round(M * 1e4);
+    if (thmaxCache.has(key)) return thmaxCache.get(key);
+    let lo = mu(M) + 1e-6, hi = Math.PI / 2 - 1e-6;
+    for (let i = 0; i < 90; i++) {                 // golden-section on a unimodal curve
+      const a = lo + 0.382 * (hi - lo), c = lo + 0.618 * (hi - lo);
+      if (theta(M, a) < theta(M, c)) lo = a; else hi = c;
+    }
+    const bmax = 0.5 * (lo + hi);
+    const out = { th: theta(M, bmax), bmax };
+    thmaxCache.set(key, out);
+    return out;
+  }
+  function betaWeak(M, th) {
+    const { th: tmax, bmax } = thetaMax(M);
+    if (th > tmax) return null;
+    return bisect(b => theta(M, b) - th, mu(M) + 1e-9, bmax);
+  }
+  function afterOblique(M, b, th) {
+    const Mn1 = M * Math.sin(b), n = ns(Mn1);
+    return { M2: n.M2 / Math.sin(b - th), p21: n.p21, r21: n.r21 };
+  }
+  // Detachment criterion: highest lip-shock strength that still reflects regularly at the centerline.
+  const rrCache = new Map();
+  function regularReflectionLimit(M1) {
+    const key = Math.round(M1 * 1e3);
+    if (rrCache.has(key)) return rrCache.get(key);
+    const tm = thetaMax(M1).th;
+    const g = th => {
+      const b = betaWeak(M1, th); if (b === null) return -1;
+      const { M2 } = afterOblique(M1, b, th);
+      return (M2 > 1 ? thetaMax(M2).th : 0) - th;
+    };
+    const th = bisect(g, 1e-4, tm - 1e-6, 60);
+    const b = betaWeak(M1, th);
+    const { p21 } = afterOblique(M1, b, th);
+    const out = { pe_pa: 1 / p21, theta: th, beta: b };
+    rrCache.set(key, out);
+    return out;
+  }
+
+  /* Geometry: planar nozzle of constant width (Nozzle_Planar_V3). Wall shapes come from the CAD
+     profile, normalised so they scale with the areas and lengths entered:
+     converging section (length Lc, inlet AIN x throat), contoured divergent section (length Ld),
+     then a straight constant-area duct (length Lduct) to the exit plane.
+     Boundary-layer loss grows linearly over the divergent section and stays constant in the duct. */
+  const AIN = 2.1513;
+  const CONV = [0, 0.0156, 0.036, 0.0918, 0.1479, 0.2218, 0.3101, 0.3983, 0.4866, 0.5746, 0.6623,
+                0.7501, 0.8378, 0.9049, 0.9584, 0.9999, 1, 1, 1, 1, 1];
+  const DIV = [0, 0.0341, 0.0726, 0.1438, 0.2326, 0.3215, 0.4083, 0.4923, 0.5764, 0.6604, 0.7273,
+               0.7736, 0.8199, 0.8662, 0.909, 0.9251, 0.9406, 0.9562, 0.9717, 0.9873, 1];
+  function shape(tab, u) {
+    const t = Math.max(0, Math.min(1, u)) * (tab.length - 1), i = Math.min(tab.length - 2, Math.floor(t));
+    return tab[i] + (tab[i + 1] - tab[i]) * (t - i);
+  }
+  function areaRatio(x, g, withBL = true) {
+    if (x <= 0) return 1 + (AIN - 1) * shape(CONV, -x / g.Lc);
+    const u = Math.min(1, x / g.Ld);
+    const geo = 1 + (g.Ae / g.Astar - 1) * shape(DIV, u);
+    return withBL ? geo * (1 - g.bl * u) : geo;
+  }
+
+  function solve(inp) {
+    const g = { Astar: inp.Astar, Ae: inp.Ae, Ld: inp.Ld, Lc: inp.Lc, bl: inp.bl, Lduct: inp.Lduct || 0 };
+    g.Ltot = g.Ld + g.Lduct;
+    const Pb = inp.Pb, T0 = inp.T0;
+    const Pg = Math.max(0, inp.Pset - inp.loss);
+    const P0 = Pg + Pb;
+    const r = Pb / P0;
+    const ARe = (inp.Ae / inp.Astar) * (1 - inp.bl);
+    const Msub = M_from_AR(ARe, false), Msup = M_from_AR(ARe, true);
+    const r1 = p_p0(Msub), r3 = p_p0(Msup), r2 = r3 * ns(Msup).p21;
+    const rr = regularReflectionLimit(Msup);
+    const lipMax = afterOblique(Msup, thetaMax(Msup).bmax, thetaMax(Msup).th).p21; // strongest attached lip shock
+    // gauge pressures (psig) at each threshold, for the regime map
+    const gauge = rc => Pb / rc - Pb;
+    const thresholds = {
+      subsonicEnd: gauge(r1),
+      shockExit: gauge(r2),
+      sepLikely: gauge(r3 / 0.25),
+      sepPossible: gauge(r3 / 0.40),
+      regular: gauge(r3 / rr.pe_pa),
+      design: gauge(r3),
+      machDiskUnder: gauge(r3 / 2.0),
+    };
+
+    const st = { inp, P0, Pg, r, ARe, Msub, Msup, r1, r2, r3, rr, lipMax, thresholds };
+    st.wid = inp.width; st.hstar = inp.Astar / inp.width; st.he = inp.Ae / inp.width;
+    st.Ltot = g.Ltot;
+
+    let Me, p0ratio = 1, xs = null, M1s = null;
+    if (P0 <= Pb * 1.0002) {
+      st.regime = 'noflow'; Me = 0;
+    } else if (r >= r1) {
+      st.regime = 'subsonic'; Me = M_from_pp0(r);
+    } else if (r > r2) {
+      // normal shock in the divergent section
+      const K = r * ARe, e = gp1 / (2 * gm1) - G / gm1;
+      Me = bisect(M => (1 / M) * Math.pow(2 / gp1, gp1 / (2 * gm1)) * Math.pow(T0T(M), e) - K, 1e-7, 1);
+      p0ratio = r / p_p0(Me);
+      M1s = bisect(M => ns(M).p0r - p0ratio, 1, 12);
+      const as = AR(M1s);
+      xs = bisect(x => areaRatio(x, g) - as, 0, inp.Ld);
+      st.regime = xs > 0.985 * inp.Ld ? 'shockexit' : 'shock';
+    } else {
+      Me = Msup;
+      const pe_pa = r3 / r;
+      if (Math.abs(pe_pa - 1) < 0.02) st.regime = 'design';
+      else if (pe_pa < 1) st.regime = pe_pa < rr.pe_pa ? 'overMach' : 'overRegular';
+      else st.regime = pe_pa > 2 ? 'underMach' : 'under';
+    }
+    st.Me = Me; st.p0ratio = p0ratio; st.xs = xs; st.M1s = M1s;
+    st.choked = !['noflow', 'subsonic'].includes(st.regime);
+    st.supersonicExit = ['overMach', 'overRegular', 'design', 'under', 'underMach'].includes(st.regime);
+
+    // exit state
+    const pe = st.regime === 'noflow' ? Pb : (st.supersonicExit ? r3 * P0 : Pb);
+    st.pe = pe; st.pe_pa = pe / Pb;
+    const Te = T0 / T0T(Me);
+    st.Te = Te; st.Tr = Te + RECOVERY * (T0 - Te);
+    st.Ve = Me * Math.sqrt(G * R * Te);
+    st.rhoe = pe * PSI / (R * Te);
+    // throat
+    st.pth = st.choked ? P0 * p_p0(1) : null;
+    st.Tth = T0 / T0T(1);
+    st.Vth = Math.sqrt(G * R * st.Tth);
+    // mass flow
+    if (st.choked) {
+      st.mdot = P0 * PSI * inp.Astar * 1e-6 * Math.sqrt(G / (R * T0)) * Math.pow(2 / gp1, gp1 / (2 * gm1));
+    } else if (st.regime === 'subsonic') {
+      st.mdot = st.rhoe * st.Ve * inp.Ae * (1 - inp.bl) * 1e-6;
+    } else st.mdot = 0;
+    st.scfm = st.mdot / RHO_STD * M3S_TO_CFM;
+
+    // separation (Summerfield-type) flag, only meaningful for overexpanded supersonic exit
+    st.sep = null;
+    if (st.supersonicExit && st.pe_pa < 0.40) st.sep = st.pe_pa < 0.25 ? 'likely' : 'possible';
+
+    // jet / plume quantities
+    if (st.supersonicExit) {
+      const Mj = M_from_pp0(r);
+      st.Mj = Mj;
+      st.Aj = AR(Mj) * inp.Astar;             // mm^2
+      st.hj = st.Aj / inp.width;              // mm, width held constant
+      const q = Math.sqrt(Math.max(Mj * Mj - 1, 1e-6));
+      st.Lplanar = 2 * st.hj * q;
+      st.Ltam = 2 * q / Math.sqrt(1 / st.hj ** 2 + 1 / inp.width ** 2);
+      st.mue = mu(Me); st.muj = mu(Mj);
+      if (st.pe_pa >= 1) {
+        st.dth = nu(Mj) - nu(Me);             // outward turn at the lip
+        st.fanLead = st.mue; st.fanTrail = st.muj - st.dth;
+      } else {
+        const p21 = 1 / st.pe_pa;
+        const Mn1 = Math.sqrt((p21 - 1) * gp1 / (2 * G) + 1);
+        const b = Math.asin(Math.min(1, Mn1 / Me));
+        st.lipBeta = b; st.lipTheta = theta(Me, b);
+        st.lipAttached = b <= thetaMax(Me).bmax;
+        const ao = afterOblique(Me, b, st.lipTheta);
+        st.lipM2 = ao.M2; st.lipR21 = ao.r21;
+        st.dth = -st.lipTheta;
+      }
+    }
+
+    // wall tap
+    const xt = Math.min(Math.max(inp.tapX, 0), g.Ltot);
+    st.tap = localState(xt, st, g);
+    st.tap.x = xt;
+    st.tap.V = (st.tap.p + 14.7 - Pb) / 4.47;  // McMaster 4674N345: P_psia = -14.7 + 4.47 V + P_baro
+
+    // axial profiles
+    const N = 260, prof = [];
+    for (let i = 0; i <= N; i++) {
+      const x = -inp.Lc + (inp.Lc + g.Ltot) * i / N;
+      prof.push(Object.assign({ x }, localState(x, st, g)));
+    }
+    if (xs !== null) {   // add the two sides of the shock so the jump draws vertically
+      const a = localState(xs - 1e-6, st, g), b = localState(xs + 1e-6, st, g);
+      prof.push(Object.assign({ x: xs - 1e-6 }, a), Object.assign({ x: xs + 1e-6 }, b));
+      prof.sort((u, v) => u.x - v.x);
+    }
+    st.profile = prof;
+    st.g = g;
+    return st;
+  }
+
+  // local state at axial station x (mm)
+  function localState(x, st, g) {
+    const a = areaRatio(x, g);
+    let M, pp0;
+    if (st.regime === 'noflow') { M = 0; pp0 = 1; }
+    else if (st.regime === 'subsonic') {
+      M = M_from_AR(a * AR(st.Me) / st.ARe, false); pp0 = p_p0(M);
+    } else if (x <= 0) { M = M_from_AR(a, false); pp0 = p_p0(M); }
+    else if (st.xs !== null && x > st.xs) {
+      M = M_from_AR(a * st.p0ratio, false); pp0 = p_p0(M) * st.p0ratio;
+    } else { M = M_from_AR(a, true); pp0 = p_p0(M); }
+    return { a, M, pp0, p: pp0 * st.P0, T: st.inp.T0 / T0T(M) };
+  }
+
+  // Reference pressure curves for the chart (independent of P0)
+  function referenceCurves(g, Lc, Lend) {
+    const ARe = (g.Ae / g.Astar) * (1 - g.bl);
+    const N = 200, sup = [], sub = [];
+    for (let i = 0; i <= N; i++) {
+      const x = -Lc + (Lc + Lend) * i / N;
+      const a = areaRatio(x, g);
+      const Ms = x <= 0 ? M_from_AR(a, false) : M_from_AR(a, true);
+      sup.push({ x, pp0: p_p0(Ms) });
+      sub.push({ x, pp0: p_p0(M_from_AR(a, false)) });
+    }
+    return { sup, sub, ARe };
+  }
+
+  return { G, R, PSI, D2R, R2D, T0T, p_p0, AR, M_from_AR, M_from_pp0, ns, nu, mu, theta, thetaMax,
+           betaWeak, afterOblique, regularReflectionLimit, areaRatio, solve, referenceCurves, AIN };
+})();
+// node export
+if (typeof module !== 'undefined') module.exports = PHYS;
+
+</script>
+<script>
+(() => {
+'use strict';
+const P = PHYS, D = P.R2D, D2R = P.D2R;
+const $ = id => document.getElementById(id);
+const KPA = 6.894757;
+
+const S = { Pset: 130, loss: 0, Pb: 14.7, T0: 288, Astar: 118.1, Ae: 205.7, width: 20, Ld: 15.65, Lduct: 34.85,
+            blPct: 0, tapX: 35.65, sens: 1, knife: 'h', labels: true, measured: null, preset: 'photo' };
+const LC = 19.1;  // CAD V3 converging length (12.7 mm settling section to throat), mm
+
+const FIELDS = {
+  'g-op': [
+    { id: 'Pset', label: 'Compressor / regulator setting', unit: 'psig', min: 0, max: 160, step: 0.5 },
+    { id: 'loss', label: 'Pressure lost before the nozzle', unit: 'psi', min: 0, max: 60, step: 0.5, hint: 'Hose, valves and regulator droop at high flow.' },
+    { id: 'Pb', label: 'Barometric pressure', unit: 'psia', min: 12.5, max: 15.2, step: 0.05, hint: 'Not recorded for the photo; 14.7 assumed.' },
+    { id: 'T0', label: 'Stagnation temperature T₀', unit: 'K', min: 250, max: 330, step: 1 },
+  ],
+  'g-geo': [
+    { id: 'Astar', label: 'Throat area A*', unit: 'mm²', min: 30, max: 400, step: 0.1, hint: 'CAD V3: 118.1 mm² (5.90 × 20.0 mm). Design value 120.' },
+    { id: 'Ae', label: 'Duct / exit area Aₑ', unit: 'mm²', min: 40, max: 800, step: 0.1, hint: 'CAD V3: 205.7 mm² (10.28 × 20.0 mm). Design value 202.5.' },
+    { id: 'width', label: 'Nozzle width (into the page)', unit: 'mm', min: 3, max: 40, step: 0.1, hint: 'CAD V3: 20.0 mm.' },
+    { id: 'Ld', label: 'Divergent length (throat to duct)', unit: 'mm', min: 5, max: 120, step: 0.05, hint: 'CAD V3: 15.65 mm, contoured wall.' },
+    { id: 'Lduct', label: 'Straight duct length', unit: 'mm', min: 0, max: 120, step: 0.05, hint: 'CAD V3: 34.85 mm. Exit plane 50.5 mm past the throat.' },
+    { id: 'blPct', label: 'Boundary-layer area loss in the duct', unit: '%', min: 0, max: 10, step: 0.5 },
+    { id: 'tapX', label: 'Wall tap, throat to tap centerline', unit: 'mm', min: 0, max: 50.5, step: 0.05, hint: 'CAD V4: Ø1.0 mm tap under the 1/4 NPT fitting, centerline 35.65 mm past the throat, in the straight duct.' },
+  ],
+  'g-schl': [
+    { id: 'sens', label: 'Schlieren sensitivity', unit: '×', min: 0.3, max: 3, step: 0.1 },
+  ],
+};
+
+const REG = {
+  noflow:      { name: 'No flow', color: '--r-sub' },
+  subsonic:    { name: 'Subsonic throughout (throat not choked)', color: '--r-sub' },
+  shock:       { name: 'Choked, normal shock inside the nozzle', color: '--r-shock' },
+  shockexit:   { name: 'Choked, normal shock at the duct entrance', color: '--r-shock' },
+  overMach:    { name: 'Overexpanded, Mach reflection', color: '--r-overS' },
+  overRegular: { name: 'Overexpanded, regular shock cells', color: '--r-over' },
+  design:      { name: 'Ideally expanded (design point)', color: '--r-design' },
+  under:       { name: 'Underexpanded, shock cells', color: '--r-under' },
+  underMach:   { name: 'Strongly underexpanded, Mach disk', color: '--r-underS' },
+};
+
+/* ---------- formatting ---------- */
+const fx = (v, d = 2) => {
+  if (v === null || v === undefined || !isFinite(v)) return '—';
+  const s = Math.abs(v).toFixed(d);
+  return (v < 0 && +s !== 0 ? '−' : '') + s;
+};
+const deg = r => fx(r * D, 1) + '°';
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+/* ---------- inputs ---------- */
+const inputs = {};
+function buildFields() {
+  for (const [host, list] of Object.entries(FIELDS)) {
+    const el = $(host);
+    el.style.display = 'flex'; el.style.flexDirection = 'column'; el.style.gap = '12px';
+    for (const f of list) {
+      const w = document.createElement('div');
+      w.className = 'field';
+      w.innerHTML = `<div class="top"><label for="in-${f.id}">${f.label}</label>` +
+        `<span class="val"><input type="number" id="num-${f.id}" min="${f.min}" max="${f.max}" step="${f.step}" aria-label="${f.label}, value">` +
+        `<span class="unit">${f.unit}</span></span></div>` +
+        `<input type="range" id="in-${f.id}" min="${f.min}" max="${f.max}" step="${f.step}">` +
+        (f.hint ? `<span class="hint">${f.hint}</span>` : '');
+      el.appendChild(w);
+      const r = w.querySelector('input[type=range]'), n = w.querySelector('input[type=number]');
+      inputs[f.id] = { r, n, f };
+      const setv = (v, src) => {
+        v = +v; if (!isFinite(v)) return;
+        v = Math.min(+r.max, Math.max(+r.min, v));
+        S[f.id] = v;
+        if (src !== 'r') r.value = v;
+        n.value = trimNum(v, f.step);
+        if (f.id === 'Ld' || f.id === 'Lduct') {
+          const Lt = S.Ld + S.Lduct;
+          inputs.tapX.r.max = Lt; inputs.tapX.n.max = Lt;
+          if (S.tapX > Lt) { S.tapX = Lt; syncInputs(); }
+        }
+        if (['Pset', 'loss'].includes(f.id)) setPreset(null);
+        schedule();
+      };
+      r.addEventListener('input', () => setv(r.value, 'r'));
+      n.addEventListener('change', () => setv(n.value, 'n'));
+    }
+  }
+}
+function trimNum(v, step) {
+  const d = String(step).includes('.') ? String(step).split('.')[1].length : 0;
+  return (+v).toFixed(d);
+}
+function syncInputs() {
+  for (const { r, n, f } of Object.values(inputs)) { r.value = S[f.id]; n.value = trimNum(S[f.id], f.step); }
+}
+function params() {
+  return { Pset: S.Pset, loss: S.loss, Pb: S.Pb, T0: S.T0, Astar: S.Astar, Ae: S.Ae, width: S.width,
+           Ld: S.Ld, Lduct: S.Lduct, Lc: LC, bl: S.blPct / 100, tapX: Math.min(S.tapX, S.Ld + S.Lduct) };
+}
+
+const PRESETS = [
+  { id: 'photo', label: '11/04 photo, 130 psig', run: () => { S.Pset = 130; S.loss = 0; } },
+  { id: 'prof', label: "Professor's 15 psig", run: () => { S.Pset = 15; S.loss = 0; } },
+  { id: 'design', label: 'Design point', run: t => { S.Pset = Math.round((t.design + S.loss) * 2) / 2; } },
+  { id: 'exit', label: 'Shock at exit', run: t => { S.Pset = Math.round((t.shockExit + S.loss) * 10) / 10; } },
+  { id: 'inside', label: 'Shock inside', run: t => { S.Pset = Math.round((0.45 * t.subsonicEnd + 0.55 * t.shockExit + S.loss) * 2) / 2; } },
+];
+function buildPresets() {
+  const host = $('presets');
+  for (const p of PRESETS) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn'; b.id = 'preset-' + p.id; b.textContent = p.label;
+    b.addEventListener('click', () => {
+      const t = P.solve(params()).thresholds;
+      p.run(t); S.Pset = Math.min(160, Math.max(0, S.Pset));
+      syncInputs(); setPreset(p.id); schedule();
+    });
+    host.appendChild(b);
+  }
+}
+function setPreset(id) {
+  S.preset = id;
+  for (const p of PRESETS) $('preset-' + p.id).setAttribute('aria-pressed', String(p.id === id));
+}
+
+/* ---------- render loop ---------- */
+let raf = 0, last = null;
+function schedule() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+function render() {
+  const p = params();
+  const bad = !(p.Ae > p.Astar * 1.01);
+  $('geo-err').hidden = !bad;
+  if (bad) { $('geo-err').textContent = 'Exit area must be larger than the throat area for a C-D nozzle.'; return; }
+  const st = P.solve(p);
+  last = st; window.__st = st;
+  renderVerdict(st);
+  renderMap(st);
+  renderSchlieren(st);
+  renderNozzle(st);
+  renderKV(st);
+  $('geo-derived').textContent =
+    `Throat ${fx(st.hstar, 2)} × ${fx(st.wid, 1)} mm, duct ${fx(st.he, 2)} × ${fx(st.wid, 1)} mm. ` +
+    `Exit plane ${fx(st.Ltot, 2)} mm past the throat. Aₑ/A* = ${fx(p.Ae / p.Astar, 4)}` +
+    (p.bl > 0 ? `, effective ${fx(st.ARe, 4)}.` : '.');
+}
+
+/* ---------- verdict ---------- */
+function explain(st) {
+  const pr = fx(st.pe_pa, 2);
+  switch (st.regime) {
+    case 'noflow': return 'Nozzle pressure equals atmospheric, so there is no flow.';
+    case 'subsonic': {
+      const Mt = st.profile.reduce((a, b) => Math.abs(b.x) < Math.abs(a.x) ? b : a).M;
+      return `The throat is not choked (M = ${fx(Mt, 2)} there). The flow speeds up to the throat and slows again in the diverging section, like a venturi. Raise P₀ above ${fx(st.thresholds.subsonicEnd, 1)} psig to choke it.`;
+    }
+    case 'shock': {
+      const M2 = P.ns(st.M1s).M2;
+      return `The throat is choked and the flow goes supersonic, then a normal shock ${fx(st.xs, 1)} mm past the throat (M ${fx(st.M1s, 2)} → ${fx(M2, 2)}) makes the rest of the diverging section subsonic. The jet leaves at atmospheric pressure, subsonic. The shock reaches the exit at ${fx(st.thresholds.shockExit, 1)} psig.`;
+    }
+    case 'shockexit':
+      return `The normal shock has reached the end of the divergent section (Mach ${fx(st.Msup, 2)} ahead of it). In inviscid 1-D theory it can sit anywhere in the straight duct at this pressure; friction in the real duct decides where. A little more pressure pushes it out of the exit and the jet becomes supersonic.`;
+    case 'overMach':
+      return `Mach ${fx(st.Me, 2)} at the exit, but the exit pressure is only ${pr}× atmospheric. The lip shocks are too strong to reflect regularly at the centerline (limit pₑ/pₐ ≈ ${fx(st.rr.pe_pa, 2)} at this Mach number), so a Mach disk forms near the exit.`;
+    case 'overRegular':
+      return `Mach ${fx(st.Me, 2)} at the exit with pₑ = ${pr}× atmospheric. Oblique shocks from the lips (β = ${deg(st.lipBeta)}) turn the jet inward ${deg(st.lipTheta)}, cross at the centerline and reflect off the jet boundary as expansion fans, forming repeating shock cells.`;
+    case 'design':
+      return `Exit pressure matches atmospheric, so the jet leaves nearly wave-free. The straight duct sends the flow out parallel; only weak waves from the boundary layer remain.`;
+    case 'under':
+      return `Mach ${fx(st.Me, 2)} at the exit with pₑ = ${pr}× atmospheric, so the jet keeps expanding outside the nozzle. Expansion fans at the lips turn the boundary outward ${deg(st.dth)}; they reflect off the boundary as compression waves, forming repeating shock cells.`;
+    case 'underMach':
+      return `Mach ${fx(st.Me, 2)} at the exit with pₑ = ${pr}× atmospheric. The expansion is strong enough that the reflected compressions form a Mach disk.`;
+  }
+  return '';
+}
+function renderVerdict(st) {
+  const R = REG[st.regime];
+  $('stripe').style.background = `var(${R.color})`;
+  $('verdict-title').textContent = R.name;
+  $('explain').textContent = explain(st);
+
+  const fs = $('flag-sep');
+  fs.hidden = !st.sep;
+  if (st.sep) {
+    fs.className = 'flag ' + (st.sep === 'likely' ? 'crit' : 'warn');
+    $('flag-sep-text').textContent = st.sep === 'likely'
+      ? `Flow separation inside the nozzle is likely (pₑ/pₐ = ${fx(st.pe_pa, 2)} < 0.25). The shock would move inside and the exit Mach number, exit pressure and jet picture shown here would not hold.`
+      : `Flow separation inside the nozzle is possible (pₑ/pₐ = ${fx(st.pe_pa, 2)} < 0.4). If it separates, the wall tap reads well above ${fx(st.pe, 2)} psia. Running above ${fx(st.thresholds.sepPossible, 0)} psig gives margin.`;
+  }
+
+  const fp = $('flag-photo');
+  const showPhoto = S.Pset === 130;
+  fp.hidden = !showPhoto;
+  if (showPhoto) {
+    const margin = 130 - st.thresholds.design;
+    $('flag-photo-text').textContent = margin > 0
+      ? `130 psig at the compressor is an upper bound on P₀ at the nozzle. The nozzle stays underexpanded as long as less than ${fx(margin, 0)} psi is lost in the hose, valves and regulator (design point ${fx(st.thresholds.design, 1)} psig with these barometer and boundary-layer settings). At about ${fx(st.scfm, 0)} SCFM that drop is worth measuring; a plenum transducer on a spare NI 9215 channel would settle it.`
+      : `Even with no line loss, P₀ is below the design point (${fx(st.thresholds.design, 1)} psig), so this setting is overexpanded.`;
+  }
+
+  const fm = $('flag-meas');
+  const m = S.measured;
+  fm.hidden = !(m !== null && isFinite(m) && st.regime !== 'noflow');
+  if (!fm.hidden) {
+    const pred = st.tap.p, dev = (m - pred) / pred;
+    let cls = 'info', msg = `Measured ${fx(m, 2)} psia at the tap vs ${fx(pred, 2)} psia predicted (${dev >= 0 ? '+' : '−'}${fx(Math.abs(dev) * 100, 1)}%).`;
+    if (st.supersonicExit && m > 1.5 * pred && st.pe_pa < 1) { cls = 'crit'; msg += ' That is more than 1.5× the isentropic value, which points to separation or a shock upstream of the tap.'; }
+    else if (Math.abs(dev) > 0.12) { cls = 'warn'; msg += ' Larger than the transducer\'s ±0.45 psi band: check the barometer zero, the tap position and the effective area.'; }
+    fm.className = 'flag ' + cls;
+    fm.querySelector('.ico').textContent = cls === 'info' ? 'i' : '!';
+    $('flag-meas-text').textContent = msg;
+  }
+
+  const tiles = [
+    ['Exit Mach number', fx(st.Me, 2), st.supersonicExit ? 'supersonic exit' : (st.regime === 'noflow' ? 'no flow' : 'subsonic exit')],
+    ['Exit / atmospheric pressure', fx(st.pe_pa, 3), `pₑ = ${fx(st.pe, 2)} psia (${fx(st.pe * KPA, 1)} kPa)`],
+    ['P₀ at the nozzle', fx(st.P0, 1) + ' psia', `${fx(st.Pg, 1)} psig · ${fx(st.P0 * KPA, 0)} kPa`],
+    ['Mass flow', fx(st.mdot, 3) + ' kg/s', `≈ ${fx(st.scfm, 0)} SCFM`],
+    ['Exit velocity', fx(st.Ve, 0) + ' m/s', `ρₑ = ${fx(st.rhoe, 3)} kg/m³`],
+    ['Exit static temperature', fx(st.Te, 0) + ' K', `a probe reads ≈ ${fx(st.Tr, 0)} K (recovery)`],
+  ];
+  $('tiles').innerHTML = tiles.map(([k, v, s]) => `<div class="tile"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`).join('');
+}
+
+/* SVG presentation attributes do not reliably resolve var(); move them into style. */
+function fixVars(str) {
+  return str.replace(/<[a-zA-Z][^>]*>/g, tag => {
+    let st = '';
+    tag = tag.replace(/\s(fill|stroke)="(var\(--[\w-]+\))"/g, (m, a, v) => { st += `${a}:${v};`; return ''; });
+    if (!st) return tag;
+    if (/\sstyle="/.test(tag)) return tag.replace(/\sstyle="/, ` style="${st}`);
+    return tag.replace(/(\/?)>$/, ` style="${st}"$1>`);
+  });
+}
+
+/* ---------- tooltip ---------- */
+const tip = $('tip');
+function showTip(html, ev) {
+  tip.innerHTML = html; tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const hideTip = () => { tip.hidden = true; };
+
+/* ---------- regime map ---------- */
+function renderMap(st) {
+  const host = $('map');
+  const W = Math.max(320, host.clientWidth);
+  const t = st.thresholds;
+  const Pmax = 160;
+  const L = 10, R = 12, y0 = 34, bh = 28, Ht = 118;
+  const xs = p => L + Math.max(0, Math.min(Pmax, p)) / Pmax * (W - L - R);
+  const bands = [
+    { a: 0, b: t.subsonicEnd, k: 'subsonic', name: 'Subsonic' },
+    { a: t.subsonicEnd, b: t.shockExit, k: 'shock', name: 'Shock inside nozzle' },
+    { a: t.shockExit, b: t.regular, k: 'overMach', name: 'Overexpanded, Mach disk' },
+    { a: t.regular, b: t.design, k: 'overRegular', name: 'Overexpanded, regular cells' },
+    { a: t.design, b: Math.min(t.machDiskUnder, Pmax), k: 'under', name: 'Underexpanded' },
+  ];
+  if (t.machDiskUnder < Pmax) bands.push({ a: t.machDiskUnder, b: Pmax, k: 'underMach', name: 'Underexpanded, Mach disk' });
+  const darkText = { overMach: true, underMach: true };
+  let s = `<svg viewBox="0 0 ${W} ${Ht}" width="${W}" height="${Ht}" role="img" aria-label="Flow regime bar from 0 to 160 psig">`;
+  s += `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">` +
+       `<line x1="0" y1="0" x2="0" y2="6" stroke="${css('--ink')}" stroke-opacity="0.45" stroke-width="1.4"/></pattern>` +
+       `<pattern id="hatch2" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">` +
+       `<line x1="0" y1="0" x2="0" y2="4" stroke="${css('--ink')}" stroke-opacity="0.6" stroke-width="1.6"/></pattern></defs>`;
+  bands.forEach((b, i) => {
+    if (b.b <= b.a) return;
+    const x1 = xs(b.a), x2 = xs(b.b);
+    s += `<rect class="band" data-i="${i}" x="${x1}" y="${y0}" width="${Math.max(0, x2 - x1)}" height="${bh}" fill="var(${REG[b.k].color})"/>`;
+  });
+  // separation overlay
+  if (t.sepPossible > t.shockExit) {
+    s += `<rect x="${xs(t.shockExit)}" y="${y0}" width="${xs(t.sepPossible) - xs(t.shockExit)}" height="${bh}" fill="url(#hatch)" pointer-events="none"/>`;
+    if (t.sepLikely > t.shockExit) s += `<rect x="${xs(t.shockExit)}" y="${y0}" width="${xs(t.sepLikely) - xs(t.shockExit)}" height="${bh}" fill="url(#hatch2)" pointer-events="none"/>`;
+  }
+  // 2px surface gaps between bands
+  bands.forEach(b => { if (b.a > 0) s += `<line x1="${xs(b.a)}" x2="${xs(b.a)}" y1="${y0}" y2="${y0 + bh}" stroke="var(--panel)" stroke-width="2"/>`; });
+  // band names inside when they fit
+  bands.forEach(b => {
+    const x1 = xs(b.a), x2 = xs(b.b), w = x2 - x1, tw = b.name.length * 6.4 + 12;
+    if (w > tw) s += `<text x="${(x1 + x2) / 2}" y="${y0 + bh / 2 + 4}" text-anchor="middle" font-size="12" style="fill:${darkText[b.k] ? '#ffffff' : 'var(--ink)'}" pointer-events="none">${b.name}</text>`;
+  });
+  // design tick
+  s += `<line x1="${xs(t.design)}" x2="${xs(t.design)}" y1="${y0 - 3}" y2="${y0 + bh + 3}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  // threshold ticks
+  const ticks = [[0, '0'], [t.subsonicEnd, fx(t.subsonicEnd, 1)], [t.shockExit, fx(t.shockExit, 1)], [t.regular, fx(t.regular, 1)], [t.design, fx(t.design, 1) + ' design']];
+  if (t.machDiskUnder < Pmax) ticks.push([t.machDiskUnder, fx(t.machDiskUnder, 0)]);
+  ticks.push([Pmax, Pmax + ' psig']);
+  let lastR = [-1e9, -1e9, -1e9];
+  ticks.forEach(([p, lab]) => {
+    const x = xs(p), tw = lab.length * 6.6;
+    let anchor = 'middle', lx = x;
+    if (p === 0) anchor = 'start'; if (p === Pmax) anchor = 'end';
+    const left = anchor === 'start' ? x : anchor === 'end' ? x - tw : x - tw / 2;
+    let row = lastR.findIndex(r => left > r + 6);
+    if (row < 0) row = 2;
+    lastR[row] = left + tw;
+    const ty = y0 + bh + 16 + row * 14;
+    s += `<line x1="${x}" x2="${x}" y1="${y0 + bh}" y2="${y0 + bh + 4 + row * 14}" stroke="var(--axis)"/>`;
+    s += `<text class="mono" x="${lx}" y="${ty}" text-anchor="${anchor}" font-size="11">${lab}</text>`;
+  });
+  // operating-point marker
+  const xm = xs(st.Pg);
+  s += `<line x1="${xm}" x2="${xm}" y1="${y0 - 6}" y2="${y0 + bh + 2}" stroke="var(--ink)" stroke-width="2.5"/>`;
+  s += `<path d="M${xm - 6},${y0 - 14} L${xm + 6},${y0 - 14} L${xm},${y0 - 5} Z" fill="var(--ink)"/>`;
+  const mlab = `P₀ = ${fx(st.Pg, 1)} psig at nozzle`;
+  const mw = mlab.length * 6.6;
+  const manchor = xm + mw / 2 > W - 4 ? 'end' : xm - mw / 2 < 4 ? 'start' : 'middle';
+  s += `<text class="t-ink" x="${manchor === 'end' ? xm + 6 : manchor === 'start' ? xm - 6 : xm}" y="${y0 - 19}" text-anchor="${manchor}" font-size="12" font-weight="600">${mlab}</text>`;
+  if (S.loss > 0) {
+    const xg = xs(S.Pset);
+    s += `<line x1="${xg}" x2="${xg}" y1="${y0}" y2="${y0 + bh}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  }
+  s += `<rect id="map-hit" x="${L}" y="${y0 - 20}" width="${W - L - R}" height="${bh + 26}" fill="transparent" style="cursor:pointer"/>`;
+  s += '</svg>';
+  host.innerHTML = fixVars(s);
+  const hit = host.querySelector('#map-hit');
+  const pAt = ev => { const b = host.querySelector('svg').getBoundingClientRect(); return Math.max(0, Math.min(Pmax, (ev.clientX - b.left - L) / (W - L - R) * Pmax)); };
+  hit.addEventListener('pointermove', ev => {
+    const p = pAt(ev);
+    const b = bands.find(q => p >= q.a && p < q.b) || bands[bands.length - 1];
+    const sep = p > t.shockExit && p < t.sepPossible ? `<br>Separation ${p < t.sepLikely ? 'likely' : 'possible'} here.` : '';
+    showTip(`<b>${b.name}</b><br><span class="mono">${fx(b.a, 1)}–${fx(b.b, 1)} psig</span><br>Click to set P₀ = ${fx(p, 1)} psig${sep}`, ev);
+  });
+  hit.addEventListener('pointerleave', hideTip);
+  hit.addEventListener('click', ev => {
+    S.Pset = Math.min(160, Math.round((pAt(ev) + S.loss) * 2) / 2);
+    syncInputs(); setPreset(null); schedule();
+  });
+  const leg = [['--r-sub', 'Subsonic'], ['--r-shock', 'Normal shock inside'], ['--r-overS', 'Overexpanded, Mach disk'], ['--r-over', 'Overexpanded, regular cells'], ['--r-under', 'Underexpanded']];
+  $('map-legend').innerHTML = fixVars(leg.map(([c, n]) => `<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(${c});border:1px solid var(--line)"></i>${n}</span>`).join('') +
+    `<span><svg width="14" height="14" aria-hidden="true"><rect width="14" height="14" fill="url(#hatch)" stroke="var(--line)"/></svg>Separation risk, pₑ/pₐ &lt; 0.4 (denser: &lt; 0.25)</span>` +
+    (S.loss > 0 ? `<span><i style="display:inline-block;width:0;height:12px;border-left:1.5px dashed var(--ink)"></i>Compressor setting</span>` : ''));
+}
+
+/* ---------- plume model ---------- */
+function buildPlume(st) {
+  const he = st.he, H = he / 2;
+  const X0 = -1.1 * he, X1 = 8 * he, Y = 2.5 * H;
+  const feats = [], labels = [], dims = [];
+  const sup = st.supersonicExit;
+  const T0T = P.T0T;
+  const Mjet = sup ? st.Mj : (st.regime === 'noflow' ? 0 : st.Me);
+  const rhoJ = st.regime === 'noflow' ? 1 : T0T(Mjet);
+  const rhoE = st.pe_pa * T0T(st.Me);
+  const Lp = sup ? st.Lplanar : 1;
+  const eps = 0.12, nrm = Math.sqrt(1 + eps * eps) - eps;
+  const tri = u => { const fr = u - Math.floor(u); return (Math.sqrt(1 + eps * eps) - Math.sqrt((2 * fr - 1) ** 2 + eps * eps)) / nrm; };
+  const decay = x => Math.exp(-Math.max(0, x) / (2.5 * Lp));
+  let yb, amp = 0;
+  if (sup) {
+    amp = (Lp / 2) * Math.tan(Math.min(Math.abs(st.dth), 0.6));
+    const sg = st.dth >= 0 ? 1 : -1;
+    if (sg < 0) amp = Math.min(amp, 0.65 * H);
+    yb = x => x <= 0 ? H : H + sg * amp * tri(x / Lp) * decay(x);
+  } else if (st.regime === 'noflow') yb = () => H;
+  else yb = x => H + 0.035 * Math.max(0, x);
+
+  function seg(xa, ya, xb, y2, kind, s, w, mirror = true) {
+    const dx = xb - xa, dy = y2 - ya, len = Math.hypot(dx, dy);
+    if (len < 1e-6) return;
+    let nx = -dy / len, ny = dx / len;
+    if (kind === 'comp' && nx < 0) { nx = -nx; ny = -ny; }
+    if (kind === 'exp' && nx > 0) { nx = -nx; ny = -ny; }
+    feats.push({ xa, ya, xb, yb: y2, w, s, nx, ny });
+    if (mirror) feats.push({ xa, ya: -ya, xb, yb: -y2, w, s, nx, ny: -ny });
+  }
+  const endOpp = (x, phi) => {
+    let xe = x + 2 * yb(x) / Math.tan(phi);
+    for (let i = 0; i < 6; i++) xe = x + (yb(x) + yb(xe)) / Math.tan(phi);
+    return xe;
+  };
+  const along = (xa, ya, xb, y2, f) => ({ x: xa + f * (xb - xa), y: ya + f * (y2 - ya) });
+
+  if (sup) {
+    const firstExp = st.pe_pa >= 1;
+    let S0;
+    if (st.regime === 'design') S0 = 0.02;
+    else if (firstExp) S0 = rhoE * (1 - Math.pow(T0T(st.Me) / T0T(st.Mj), 2.5));
+    else S0 = rhoE * (st.lipR21 - 1);
+    let x = 0, k = 0, scale = 1;
+
+    if (st.regime === 'overMach') {
+      const hs = H * Math.min(0.6, Math.max(0.12, 0.12 + 0.9 * (st.rr.pe_pa - st.pe_pa) / st.rr.pe_pa));
+      const b = Math.min(st.lipBeta, 72 * D2R);
+      const xt = (H - hs) / Math.tan(b);
+      seg(0, H, xt, hs, 'comp', S0, 0.38);
+      feats.push({ xa: xt, ya: -hs, xb: xt, yb: hs, w: 0.42, s: rhoE * (P.ns(st.Me).r21 - 1), nx: 1, ny: 0 });
+      let ar = 35 * D2R;
+      if (st.lipM2 > 1) { const b2 = P.betaWeak(st.lipM2, st.lipTheta); ar = b2 ? b2 - st.lipTheta : P.mu(st.lipM2); }
+      ar = Math.min(70 * D2R, Math.max(18 * D2R, ar));
+      let xr = xt + (yb(xt) - hs) / Math.tan(ar);
+      for (let i = 0; i < 6; i++) xr = xt + (yb(xr) - hs) / Math.tan(ar);
+      seg(xt, hs, xr, yb(xr), 'comp', S0 * 0.6, 0.38);
+      // slip lines from the triple points (denser gas on the outside)
+      feats.push({ xa: xt, ya: hs, xb: xt + 3.2 * H, yb: hs * 0.75, w: 0.5, s: 0.12 * rhoE, nx: 0, ny: 1 });
+      feats.push({ xa: xt, ya: -hs, xb: xt + 3.2 * H, yb: -hs * 0.75, w: 0.5, s: 0.12 * rhoE, nx: 0, ny: -1 });
+      const pIn = along(0, H, xt, hs, 0.45);
+      labels.push({ tx: pIn.x, ty: pIn.y, lx: Math.max(pIn.x, 0.06 * (X1 - X0)), ly: 0.88 * Y, text: `Lip shock, β = ${deg(st.lipBeta)}` });
+      labels.push({ tx: xt, ty: -hs * 0.4, lx: xt + 0.12 * (X1 - X0), ly: -0.88 * Y, text: S.knife === 'h' ? 'Mach disk (shows with a vertical knife edge)' : 'Mach disk (size illustrative)' });
+      x = xr; k = 1; scale = 0.5;
+    }
+    while (x < X1 && k < 80) {
+      const isExp = (k % 2 === 0) === firstExp;
+      const s = S0 * decay(x) * (k === 0 ? 1 : 0.85) * scale;
+      let xNext;
+      if (isExp) {
+        let lead, trail;
+        if (k === 0) { lead = st.fanLead; trail = st.fanTrail; }
+        else { const sp = Math.max(1.2 * D2R, 0.8 * Math.abs(st.dth)); lead = st.muj + sp / 2; trail = st.muj - sp / 2; }
+        const n = 6;
+        for (let i = 0; i < n; i++) {
+          const phi = trail + (lead - trail) * i / (n - 1);
+          const xe = endOpp(x, phi);
+          seg(x, yb(x), xe, -yb(xe), 'exp', s / n, 0.24);
+        }
+        const phc = 0.5 * (lead + trail);
+        xNext = endOpp(x, phc);
+        if (k === 0) {
+          const pt = along(0, H, xNext, -yb(xNext), 0.22);
+          labels.push({ tx: pt.x, ty: pt.y, lx: Math.max(pt.x, 0.07 * (X1 - X0)), ly: 0.88 * Y, text: `Expansion fan at the lip, ${fx(trail * D, 1)}°–${fx(lead * D, 1)}°` });
+        } else if (k === 1 && st.regime !== 'overMach') {
+          const pt = along(x, -yb(x), xNext, yb(xNext), 0.25);
+          labels.push({ tx: pt.x, ty: pt.y, lx: pt.x + 0.04 * (X1 - X0), ly: -0.88 * Y, text: 'Reflected expansion fan' });
+        }
+      } else {
+        const phi = k === 0 ? st.lipBeta : st.muj;
+        const xe = endOpp(x, phi);
+        seg(x, yb(x), xe, -yb(xe), 'comp', s, 0.38);
+        xNext = xe;
+        if (k === 0 && st.regime !== 'design') {
+          const pt = along(0, H, xe, -yb(xe), 0.3);
+          labels.push({ tx: pt.x, ty: pt.y, lx: Math.max(pt.x, 0.07 * (X1 - X0)), ly: 0.88 * Y, text: `Lip shock, β = ${deg(st.lipBeta)}` });
+        } else if (k === 1) {
+          const pt = along(x, -yb(x), xe, yb(xe), 0.28);
+          labels.push({ tx: pt.x, ty: pt.y, lx: pt.x + 0.03 * (X1 - X0), ly: -0.88 * Y, text: 'Reflected compression waves (shock)' });
+        }
+      }
+      x = Math.max(xNext, x + 0.5); k++;
+    }
+    if (st.regime === 'design') labels.push({ tx: 0.25 * Lp, ty: H, lx: 0.25 * Lp, ly: 0.88 * Y, text: 'Nearly shock-free jet: weak waves only' });
+    else if (Lp < X1 * 0.98 && st.regime !== 'overMach') {
+      const yb2 = Math.max(yb(Lp / 2), H);
+      labels.push({ tx: Lp / 2, ty: yb(Lp / 2), lx: Lp / 2 + 0.03 * (X1 - X0), ly: 0.68 * Y, text: st.dth > 0 ? 'Jet boundary bulges' : 'Jet boundary narrows', small: true });
+    }
+    // cell-length dimension (planar model)
+    if (Lp < X1 && Lp > 1.2 * he && st.regime !== 'design') dims.push({ x1: 0, x2: Lp, y: -(H + Math.max(0, amp)) - 0.22 * H, text: `1 cell ≈ ${fx(Lp, 0)} mm (${fx(Lp / he, 1)} hₑ)` });
+  } else if (st.regime === 'shockexit') {
+    const r1 = st.r3 * st.P0 / st.inp.Pb * T0T(st.Msup);
+    feats.push({ xa: 0.6, ya: -H, xb: 0.6, yb: H, w: 0.42, s: r1 * (P.ns(st.Msup).r21 - 1), nx: 1, ny: 0 });
+    labels.push({ tx: 0.6, ty: 0.5 * H, lx: 0.12 * (X1 - X0), ly: 0.88 * Y, text: S.knife === 'h' ? 'Normal shock at the exit (shows with a vertical knife edge)' : 'Normal shock at the exit plane' });
+  } else if (st.regime === 'shock') {
+    labels.push({ lx: 0.04 * (X1 - X0), ly: 0.88 * Y, text: 'Normal shock is inside the nozzle; the jet leaves subsonic', noLeader: true, left: true });
+  } else if (st.regime === 'subsonic') {
+    labels.push({ lx: 0.04 * (X1 - X0), ly: 0.88 * Y, text: 'Subsonic jet: no shock cells', noLeader: true, left: true });
+  } else {
+    labels.push({ lx: 0.04 * (X1 - X0), ly: 0.88 * Y, text: 'No flow', noLeader: true, left: true });
+  }
+
+  // shear layer: jet is colder and denser than the room air
+  if (st.regime !== 'noflow') {
+    const dRho = rhoJ - 1, step = 1.2;
+    for (let x = 0; x < X1; x += step) {
+      const x2 = x + step, y1 = yb(x), y2 = yb(x2), d = 0.25 + 0.075 * x;
+      const len = Math.hypot(step, y2 - y1), tx = step / len, ty = (y2 - y1) / len;
+      feats.push({ xa: x, ya: y1, xb: x2, yb: y2, w: d, s: dRho, nx: ty, ny: -tx });
+      feats.push({ xa: x, ya: -y1, xb: x2, yb: -y2, w: d, s: dRho, nx: ty, ny: tx });
+    }
+  }
+  return { X0, X1, Y, H, he, feats, labels, dims, yb, Lp };
+}
+
+function hash(i, j) {
+  let n = (Math.imul(i, 374761393) + Math.imul(j, 668265263)) | 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  n ^= n >>> 16;
+  return ((n >>> 0) % 10007) / 10007 - 0.5;
+}
+function noise2(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+function renderSchlieren(st) {
+  const pl = buildPlume(st);
+  const cv = $('schl');
+  const W = 1100, Hp = Math.round(W * (2 * pl.Y) / (pl.X1 - pl.X0));
+  if (cv.width !== W || cv.height !== Hp) { cv.width = W; cv.height = Hp; }
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(W, Hp);
+  const acc = new Float32Array(W * Hp);
+  const sx = W / (pl.X1 - pl.X0);
+  const X = x => (x - pl.X0) * sx, Yp = y => (pl.Y - y) * sx;
+  const kx = S.knife === 'v' ? 1 : 0, ky = S.knife === 'h' ? 1 : 0;
+  for (const f of pl.feats) {
+    const nk = f.nx * kx + f.ny * ky;
+    if (Math.abs(nk) < 1e-3) continue;
+    const ax = X(f.xa), ay = Yp(f.ya), bx = X(f.xb), by = Yp(f.yb);
+    const wp = Math.max(0.9, f.w * sx), g = f.s / f.w * nk, pad = 3 * wp;
+    const x0 = Math.max(0, Math.floor(Math.min(ax, bx) - pad)), x1 = Math.min(W - 1, Math.ceil(Math.max(ax, bx) + pad));
+    const y0 = Math.max(0, Math.floor(Math.min(ay, by) - pad)), y1 = Math.min(Hp - 1, Math.ceil(Math.max(ay, by) + pad));
+    const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1, iw = 1 / (wp * wp);
+    for (let py = y0; py <= y1; py++) {
+      const row = py * W;
+      for (let px = x0; px <= x1; px++) {
+        let t = ((px - ax) * dx + (py - ay) * dy) / L2;
+        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const ex = ax + t * dx - px, ey = ay + t * dy - py, d2 = (ex * ex + ey * ey) * iw;
+        if (d2 < 9) acc[row + px] += g * Math.exp(-d2);
+      }
+    }
+  }
+  const base = 0.6, gain = 0.9 * S.sens;
+  const ybCol = new Float32Array(W), dCol = new Float32Array(W), xCol = new Float32Array(W);
+  for (let px = 0; px < W; px++) { const xm = pl.X0 + (px + 0.5) / sx; xCol[px] = xm; ybCol[px] = pl.yb(xm); dCol[px] = 0.25 + 0.075 * Math.max(0, xm); }
+  const blockT = pl.H + 0.8 * pl.he, flow = st.regime !== 'noflow';
+  const data = img.data;
+  for (let py = 0; py < Hp; py++) {
+    const ym = pl.Y - (py + 0.5) / sx, ay = Math.abs(ym);
+    const vy = (py / Hp - 0.5) * 2;
+    for (let px = 0; px < W; px++) {
+      const i = py * W + px, xm = xCol[px];
+      let v = base + 0.36 * Math.tanh(gain * acc[i]);
+      if (xm < 0 && ay < blockT) v = 0.05 + 0.03 * noise2(xm * 2, ym * 2);
+      else if (flow && xm >= 0) {
+        const dd = ay - ybCol[px], dl = dCol[px];
+        if (Math.abs(dd) < 2.6 * dl) v += 0.08 * noise2(xm / 2.2, ym / 0.6) * Math.exp(-(dd * dd) / (dl * dl)) * Math.min(1, xm / 4);
+      }
+      const vx = (px / W - 0.5) * 2;
+      v *= 1 - 0.16 * (0.55 * vx * vx + vy * vy);
+      v = v < 0 ? 0 : v > 1 ? 1 : v;
+      const o = i * 4, gch = v * 255;
+      data[o] = gch * 0.985; data[o + 1] = gch; data[o + 2] = Math.min(255, gch * 1.02); data[o + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  // overlay: leaders, dimension line, scale bar, chips
+  const svg = $('schl-svg'), lab = $('schl-labels');
+  svg.setAttribute('viewBox', `0 0 ${W} ${Hp}`);
+  let sv = '', chips = '';
+  const pct = (x, y) => `left:${(X(x) / W * 100).toFixed(2)}%;top:${(Yp(y) / Hp * 100).toFixed(2)}%`;
+  if (S.labels) {
+    for (const L of pl.labels) {
+      L.lx = Math.min(L.lx, pl.X1 - 0.4 * (pl.X1 - pl.X0));
+      if (!L.noLeader) sv += `<line class="lead" x1="${X(L.lx)}" y1="${Yp(L.ly)}" x2="${X(L.tx)}" y2="${Yp(L.ty)}" stroke="#101216" stroke-opacity="0.75" stroke-width="1.6"/><circle class="lead" cx="${X(L.tx)}" cy="${Yp(L.ty)}" r="3.5" fill="#101216" fill-opacity="0.8"/>`;
+      chips += `<span class="chip l lab" style="${pct(L.lx, L.ly)}">${esc(L.text)}</span>`;
+    }
+    for (const d of pl.dims) {
+      const y = Yp(d.y), a = X(d.x1), b = X(d.x2);
+      sv += `<g class="lead" stroke="#101216" stroke-opacity="0.8" stroke-width="1.6"><line x1="${a}" x2="${b}" y1="${y}" y2="${y}"/><line x1="${a}" x2="${a}" y1="${y - 7}" y2="${y + 7}"/><line x1="${b}" x2="${b}" y1="${y - 7}" y2="${y + 7}"/></g>`;
+      chips += `<span class="chip lab" style="${pct((d.x1 + d.x2) / 2, d.y)}">${esc(d.text)}</span>`;
+    }
+  }
+  // 10 mm scale bar, bottom right
+  const sbx2 = W - 22, sbx1 = sbx2 - 10 * sx, sby = Hp - 18;
+  sv += `<line x1="${sbx1}" x2="${sbx2}" y1="${sby}" y2="${sby}" stroke="#101216" stroke-width="3"/>`;
+  chips += `<span class="chip r" style="left:${(sbx1 - 8) / W * 100}%;top:${sby / Hp * 100}%">10 mm</span>`;
+  svg.innerHTML = sv; lab.innerHTML = chips;
+
+  $('schl-sub').textContent = S.knife === 'h'
+    ? 'Horizontal knife edge: brightness follows vertical density gradients, so the two wave families shade opposite ways, as in your photo.'
+    : 'Vertical knife edge: brightness follows streamwise density gradients, so every compression shades one way and every expansion the other.';
+
+  const p130 = Object.assign(params(), { Pset: 130, loss: 0 });
+  const s130 = P.solve(p130);
+  let notes = '';
+  if (s130.regime === 'under' && s130.fanTrail) {
+    notes += `<p><strong>Your photo against the model.</strong> At 130 psig with no line loss, the model puts the lip expansion fan between ${fx(s130.fanTrail * D, 1)}° and ${fx(s130.fanLead * D, 1)}° from the jet axis. The thin lines leaving the lip in your photo measure about 26–28°, inside that range. Below about ${fx(s130.thresholds.regular, 0)} psig the jet would show a Mach disk; your photo shows none.</p>`;
+  }
+  notes += `<p><strong>Next photo:</strong> turn the knife edge vertical. Compressions and expansions then shade oppositely in both wave families, so the first waves at the lip show directly whether the jet is under- or overexpanded.</p>`;
+  if (st.supersonicExit) {
+    notes += `<p><strong>Cell-spacing check:</strong> measure one cell in pixels and divide by the exit height in pixels. The planar model gives ${fx(st.Lplanar / st.he, 2)} hₑ at this operating point; Tam's estimate for a ${fx(st.wid, 1)} × ${fx(st.he, 1)} mm exit gives ${fx(st.Ltam / st.he, 2)} hₑ. A measured value between those two supports the regime shown.</p>`;
+  }
+  notes += `<p>Exit is ${fx(st.wid, 1)} mm wide (into the page) × ${fx(st.he, 2)} mm tall${st.wid === 20 && Math.abs(st.he - 10.285) < 0.02 ? ', per CAD V3' : ''}. The width sets the exit height and the cell length but not the regime.</p>`;
+  $('schl-notes').innerHTML = notes;
+}
+
+/* ---------- nozzle + pressure chart ---------- */
+const RAMP = ['#cde2fb', '#b7d3f6', '#9ec5f4', '#86b6ef', '#6da7ec', '#5598e7', '#3987e5', '#2a78d6', '#256abf', '#1c5cab', '#184f95', '#104281', '#0d366b'];
+const MMAX = 2.4;
+function hexRgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+const RAMP_RGB = RAMP.map(hexRgb);
+function machColor(M) {
+  const t = Math.max(0, Math.min(1, M / MMAX)) * (RAMP.length - 1);
+  const i = Math.min(RAMP.length - 2, Math.floor(t)), f = t - i;
+  const a = RAMP_RGB[i], b = RAMP_RGB[i + 1];
+  return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * f)).join(',')})`;
+}
+
+function renderNozzle(st) {
+  const host = $('noz');
+  const W = Math.max(320, host.clientWidth);
+  const g = st.g, Ld = g.Ld, Le = g.Ltot;
+  const padL = 52, padR = 92, nozTop = 22, nozH = 150, gap = 34, chTop = nozTop + nozH + gap, chH = 240, Ht = chTop + chH + 46;
+  const xMin = -LC, xMax = Le + 3;
+  const X = x => padL + (x - xMin) / (xMax - xMin) * (W - padL - padR);
+  const hmax = P.AIN * st.hstar / 2, cy = nozTop + nozH / 2, ys = (nozH / 2 - 8) / hmax;
+  const hg = x => P.areaRatio(x, g, false) * st.hstar / 2;
+  const hf = x => P.areaRatio(x, g, true) * st.hstar / 2;
+  const Yc = v => chTop + (1 - v) * chH;
+  const prof = st.profile;
+  let s = `<svg viewBox="0 0 ${W} ${Ht}" width="${W}" height="${Ht}" role="img" aria-label="Nozzle Mach number and wall pressure distribution">`;
+  // Mach fill: one horizontal gradient clipped to the nozzle outline (no slice seams)
+  const gx1 = X(-LC), gx2 = X(Le);
+  let stops = '';
+  for (const p of prof) stops += `<stop offset="${((X(p.x) - gx1) / (gx2 - gx1)).toFixed(5)}" stop-color="${machColor(p.M)}"/>`;
+  s += `<defs><linearGradient id="mfill" gradientUnits="userSpaceOnUse" x1="${gx1}" y1="0" x2="${gx2}" y2="0">${stops}</linearGradient></defs>`;
+  {
+    let outl = '';
+    const Nn = 160;
+    for (let i = 0; i <= Nn; i++) { const x = -LC + (LC + Le) * i / Nn; outl += (i ? 'L' : 'M') + X(x) + ',' + (cy - hg(x) * ys); }
+    for (let i = Nn; i >= 0; i--) { const x = -LC + (LC + Le) * i / Nn; outl += 'L' + X(x) + ',' + (cy + hg(x) * ys); }
+    s += `<path d="${outl}Z" fill="url(#mfill)"/>`;
+  }
+  // walls
+  const N = 120; let up = '', lo = '', fu = '', fl = '';
+  for (let i = 0; i <= N; i++) {
+    const x = -LC + (LC + Le) * i / N;
+    up += (i ? 'L' : 'M') + X(x) + ',' + (cy - hg(x) * ys);
+    lo += (i ? 'L' : 'M') + X(x) + ',' + (cy + hg(x) * ys);
+    fu += (i ? 'L' : 'M') + X(x) + ',' + (cy - hf(x) * ys);
+    fl += (i ? 'L' : 'M') + X(x) + ',' + (cy + hf(x) * ys);
+  }
+  s += `<path d="${up}" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="${lo}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  if (g.bl > 0) s += `<path d="${fu}" fill="none" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/><path d="${fl}" fill="none" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/>`;
+  // labels
+  s += `<text x="${X(0)}" y="${cy + hg(0) * ys + 16}" text-anchor="middle" font-size="12">throat</text>`;
+  s += `<text x="${X(Le)}" y="${cy + hg(Le) * ys + 16}" text-anchor="middle" font-size="12">exit</text>`;
+  if (g.Lduct > 6) {
+    const xd1 = X(Ld), xd2 = X(Le), yd = cy + hg(Le) * ys + 6;
+    s += `<line x1="${xd1}" x2="${xd1}" y1="${cy - hg(Ld) * ys}" y2="${cy + hg(Ld) * ys}" stroke="var(--ink)" stroke-opacity="0.35" stroke-dasharray="2 3"/>`;
+    s += `<text x="${(xd1 + xd2) / 2}" y="${yd + 10}" text-anchor="middle" font-size="12">straight duct, ${fx(g.Lduct, 1)} mm</text>`;
+  }
+  if (g.bl > 0) s += `<text x="${X(-LC * 0.55)}" y="${cy + hg(-LC * 0.55) * ys + 16}" text-anchor="middle" font-size="11" class="t-muted">dashed: effective wall</text>`;
+  if (st.xs !== null) {
+    const x = X(st.xs);
+    s += `<line x1="${x}" x2="${x}" y1="${cy - hg(st.xs) * ys}" y2="${cy + hg(st.xs) * ys}" stroke="var(--ink)" stroke-width="3"/>`;
+    s += `<text class="t-ink" x="${x}" y="${cy - hg(st.xs) * ys - 8}" text-anchor="middle" font-size="12" font-weight="600">normal shock</text>`;
+  }
+  const xt = st.tap.x, xtp = X(xt), ytp = cy - hg(xt) * ys;
+  s += `<path d="M${xtp - 5},${ytp - 11} L${xtp + 5},${ytp - 11} L${xtp},${ytp - 2} Z" fill="var(--series-1)"/>`;
+  if (st.xs === null || Math.abs(st.xs - xt) > 8) s += `<text x="${xtp}" y="${ytp - 15}" text-anchor="middle" font-size="12">wall tap</text>`;
+  // Mach color legend
+  const lgx = W - padR + 30, lgy = nozTop + 6, lgh = nozH - 12;
+  s += `<defs><linearGradient id="mgrad" x1="0" y1="1" x2="0" y2="0">${RAMP.map((c, i) => `<stop offset="${i / (RAMP.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient></defs>`;
+  s += `<rect x="${lgx}" y="${lgy}" width="12" height="${lgh}" rx="2" fill="url(#mgrad)"/>`;
+  s += `<text class="t-ink" x="${lgx + 6}" y="${lgy - 6}" text-anchor="middle" font-size="12" font-weight="600">Mach</text>`;
+  [0, 1, 2].forEach(m => { const y = lgy + lgh * (1 - m / MMAX); s += `<line x1="${lgx + 12}" x2="${lgx + 16}" y1="${y}" y2="${y}" stroke="var(--axis)"/><text class="mono" x="${lgx + 19}" y="${y + 4}" font-size="11">${m}</text>`; });
+
+  // pressure chart: grid + axes
+  for (let v = 0; v <= 1.0001; v += 0.2) {
+    const y = Yc(v);
+    s += `<line x1="${X(xMin)}" x2="${X(xMax)}" y1="${y}" y2="${y}" stroke="var(--grid)"/>`;
+    s += `<text class="mono" x="${X(xMin) - 8}" y="${y + 4}" text-anchor="end" font-size="11">${v.toFixed(1)}</text>`;
+  }
+  s += `<line x1="${X(xMin)}" x2="${X(xMax)}" y1="${Yc(0)}" y2="${Yc(0)}" stroke="var(--axis)"/>`;
+  const xt2 = [-20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80].filter(v => v >= xMin && v < Le - 4).concat([Le]);
+  xt2.forEach(v => { s += `<line x1="${X(v)}" x2="${X(v)}" y1="${Yc(0)}" y2="${Yc(0) + 4}" stroke="var(--axis)"/><text class="mono" x="${X(v)}" y="${Yc(0) + 17}" text-anchor="middle" font-size="11">${fx(v, v % 1 ? 2 : 0)}</text>`; });
+  s += `<text x="${(X(xMin) + X(xMax)) / 2}" y="${Yc(0) + 36}" text-anchor="middle" font-size="12">Distance from throat, mm</text>`;
+  s += `<text transform="translate(14 ${chTop + chH / 2}) rotate(-90)" text-anchor="middle" font-size="12">Wall pressure, p / P₀</text>`;
+  // reference curves
+  const ref = P.referenceCurves(g, LC, Le);
+  const pathOf = arr => arr.map((p, i) => (i ? 'L' : 'M') + X(p.x).toFixed(1) + ',' + Yc(p.pp0).toFixed(1)).join('');
+  s += `<path d="${pathOf(ref.sub)}" fill="none" stroke="var(--ref)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  s += `<path d="${pathOf(ref.sup)}" fill="none" stroke="var(--ref)" stroke-width="1.5"/>`;
+  const iLab = ref.sup.findIndex(p => p.x > Ld + 0.3 * (Le - Ld));
+  s += `<text class="t-muted" x="${X(ref.sup[iLab].x)}" y="${Yc(ref.sup[iLab].pp0) + 16}" font-size="11">isentropic supersonic</text>`;
+  const iSub = ref.sub.findIndex(p => p.x > Ld + 0.85 * (Le - Ld));
+  s += `<text class="t-muted" x="${X(ref.sub[iSub].x)}" y="${Yc(ref.sub[iSub].pp0) - 9}" text-anchor="end" font-size="11">choked, subsonic diffuser</text>`;
+  // current curve
+  if (st.regime !== 'noflow') s += `<path d="${pathOf(prof)}" fill="none" stroke="var(--series-1)" stroke-width="2.25"/>`;
+  // back pressure marker
+  const rb = st.inp.Pb / st.P0;
+  if (rb < 1) {
+    s += `<line x1="${X(Le)}" x2="${X(xMax) + 6}" y1="${Yc(rb)}" y2="${Yc(rb)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 2"/>`;
+    s += `<text class="t-ink" x="${X(xMax) + 10}" y="${Yc(rb) + 4}" font-size="11">pₐ/P₀ = ${fx(rb, 3)}</text>`;
+  }
+  // tap dot + measured
+  s += `<circle cx="${xtp}" cy="${Yc(st.tap.pp0)}" r="5" fill="var(--series-1)" stroke="var(--panel)" stroke-width="2"/>`;
+  const m = S.measured;
+  if (m !== null && isFinite(m) && st.P0 > 0) {
+    const v = Math.max(0, Math.min(1.05, m / st.P0));
+    s += `<circle cx="${xtp}" cy="${Yc(v)}" r="6" fill="none" stroke="var(--series-2)" stroke-width="2.5"/>`;
+  }
+  // crosshair
+  s += `<g id="xh" style="display:none"><line id="xh-l" x1="0" x2="0" y1="${nozTop}" y2="${Yc(0)}" stroke="var(--ink)" stroke-opacity="0.5" stroke-width="1"/><circle id="xh-d" r="4.5" fill="var(--series-1)" stroke="var(--panel)" stroke-width="2"/></g>`;
+  s += `<rect id="noz-hit" x="${X(xMin)}" y="${nozTop}" width="${X(Le) - X(xMin)}" height="${Yc(0) - nozTop}" fill="transparent"/>`;
+  s += '</svg>';
+  host.innerHTML = fixVars(s);
+
+  $('noz-legend').innerHTML = `<span><i class="sw"></i>This operating point</span><span><i class="sw ref"></i>Isentropic supersonic (reference)</span><span><i class="sw ref2"></i>Choked, subsonic diffuser (reference)</span><span><i class="sw tap"></i>Wall tap prediction</span>` +
+    (m !== null && isFinite(m) ? `<span><i class="sw dot"></i>Measured tap reading</span>` : '');
+
+  const hit = host.querySelector('#noz-hit'), xh = host.querySelector('#xh'), xl = host.querySelector('#xh-l'), xd = host.querySelector('#xh-d');
+  hit.addEventListener('pointermove', ev => {
+    const b = host.querySelector('svg').getBoundingClientRect();
+    const px = (ev.clientX - b.left) * (W / b.width);
+    const xm = xMin + (px - padL) / (W - padL - padR) * (xMax - xMin);
+    let best = prof[0];
+    for (const p of prof) if (Math.abs(p.x - xm) < Math.abs(best.x - xm)) best = p;
+    xh.style.display = '';
+    xl.setAttribute('x1', X(best.x)); xl.setAttribute('x2', X(best.x));
+    xd.setAttribute('cx', X(best.x)); xd.setAttribute('cy', Yc(best.pp0));
+    showTip(`<b>${fx(best.x, 1)} mm ${best.x < 0 ? 'before' : 'past'} the throat</b><br>` +
+      `A/A* <span class="mono">${fx(best.a, 3)}</span> · M <span class="mono">${fx(best.M, 3)}</span><br>` +
+      `p <span class="mono">${fx(best.pp0, 3)}</span> P₀ = <span class="mono">${fx(best.p, 2)}</span> psia (<span class="mono">${fx(best.p * KPA, 1)}</span> kPa)<br>` +
+      `T <span class="mono">${fx(best.T, 1)}</span> K static`, ev);
+  });
+  hit.addEventListener('pointerleave', () => { xh.style.display = 'none'; hideTip(); });
+}
+
+/* ---------- numbers ---------- */
+function renderKV(st) {
+  const t = st.thresholds, kp = v => `${fx(v, 2)} psia · ${fx(v * KPA, 1)} kPa`;
+  const groups = [];
+  groups.push(['Pressures', [
+    ['Nozzle P₀', kp(st.P0)],
+    ['Atmospheric (barometer)', kp(st.inp.Pb)],
+    ['Exit static pₑ', kp(st.pe)],
+    ['Throat static p*', st.choked ? kp(st.pth) : 'not choked'],
+    ['Nozzle pressure ratio P₀/pₐ', fx(st.P0 / st.inp.Pb, 3)],
+    ['pₑ / pₐ', fx(st.pe_pa, 3)],
+  ]]);
+  groups.push(['Regime thresholds (P₀ at nozzle)', [
+    ['Throat chokes', fx(t.subsonicEnd, 2) + ' psig'],
+    ['Shock leaves the nozzle', fx(t.shockExit, 2) + ' psig'],
+    ['Separation likely below', fx(t.sepLikely, 1) + ' psig'],
+    ['Separation possible below', fx(t.sepPossible, 1) + ' psig'],
+    ['Regular shock cells above', fx(t.regular, 1) + ' psig'],
+    ['Design point (pₑ = pₐ)', fx(t.design, 1) + ' psig'],
+    ['Underexpanded Mach disk above', '≈ ' + fx(t.machDiskUnder, 0) + ' psig'],
+  ]]);
+  const jet = [
+    ['Exit Mach Mₑ', fx(st.Me, 3)],
+    ['Design Mach from effective Aₑ/A*', fx(st.Msup, 3)],
+  ];
+  if (st.supersonicExit) {
+    jet.push(['Fully expanded Mⱼ', fx(st.Mj, 3)]);
+    if (st.pe_pa >= 1) {
+      jet.push(['Lip turning angle Δν', deg(st.dth)]);
+      jet.push(['Lip fan, angle to axis', `${fx(st.fanTrail * D, 1)}°–${fx(st.fanLead * D, 1)}°`]);
+    } else {
+      jet.push(['Lip shock angle β', deg(st.lipBeta) + (st.lipAttached ? '' : ' (strong branch)')]);
+      jet.push(['Jet deflection θ', deg(st.lipTheta)]);
+    }
+    jet.push(['Mach angle in jet μⱼ', deg(st.muj)]);
+    jet.push(['Cell length, planar model', `${fx(st.Lplanar, 1)} mm (${fx(st.Lplanar / st.he, 2)} hₑ)`]);
+    jet.push(['Cell length, Tam finite aspect ratio', `${fx(st.Ltam, 1)} mm (${fx(st.Ltam / st.he, 2)} hₑ)`]);
+  }
+  if (st.xs !== null) {
+    const n = P.ns(st.M1s);
+    jet.push(['Normal shock location', `${fx(st.xs, 2)} mm past throat`]);
+    jet.push(['Mach across shock', `${fx(st.M1s, 3)} → ${fx(n.M2, 3)}`]);
+    jet.push(['Stagnation pressure kept', fx(st.p0ratio * 100, 1) + ' %']);
+  }
+  jet.push(['Throat / duct height', `${fx(st.hstar, 2)} / ${fx(st.he, 2)} mm`]);
+  jet.push(['Exit plane', `${fx(st.Ltot, 2)} mm past throat`]);
+  groups.push(['Jet and shock cells', jet]);
+  groups.push(['Instrumentation', [
+    ['Wall tap centerline', `${fx(st.tap.x, 2)} mm${st.tap.x > st.g.Ld ? ', in duct' : ''} (A/A* = ${fx(st.tap.a, 3)})`],
+    ['Tap Mach number', fx(st.tap.M, 3)],
+    ['Predicted tap pressure', kp(st.tap.p)],
+    ['McMaster 4674N345 output', fx(st.tap.V, 3) + ' V'],
+    ['Exit static T / recovery T', `${fx(st.Te, 1)} / ${fx(st.Tr, 1)} K`],
+    ['Throat static T, speed of sound', `${fx(st.Tth, 1)} K, ${fx(st.Vth, 0)} m/s`],
+  ]]);
+  groups.push(['Air supply', [
+    ['Mass flow', fx(st.mdot, 4) + ' kg/s'],
+    ['Volumetric flow (20 °C, 1 atm)', fx(st.scfm, 0) + ' SCFM'],
+    ['Exit velocity', fx(st.Ve, 1) + ' m/s'],
+  ]]);
+  $('kv').innerHTML = groups.map(([cap, rows]) =>
+    `<table><caption>${cap}</caption><tbody>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</tbody></table>`).join('');
+}
+
+/* ---------- wiring ---------- */
+buildFields();
+buildPresets();
+syncInputs();
+setPreset('photo');
+$('knife-h').addEventListener('click', () => { S.knife = 'h'; $('knife-h').setAttribute('aria-pressed', 'true'); $('knife-v').setAttribute('aria-pressed', 'false'); schedule(); });
+$('knife-v').addEventListener('click', () => { S.knife = 'v'; $('knife-v').setAttribute('aria-pressed', 'true'); $('knife-h').setAttribute('aria-pressed', 'false'); schedule(); });
+$('show-labels').addEventListener('change', e => { S.labels = e.target.checked; schedule(); });
+$('measured').addEventListener('input', e => { const v = e.target.value.trim(); S.measured = v === '' ? null : +v; schedule(); });
+let rw = 0;
+new ResizeObserver(() => { clearTimeout(rw); rw = setTimeout(() => last && (renderMap(last), renderNozzle(last)), 60); }).observe(document.querySelector('main'));
+if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', schedule);
+new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+render();
+})();
+
+</script>
+</body>
+</html>

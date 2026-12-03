@@ -1,457 +1,1084 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Design and Implementation of a Compressible Flow Lab using Converging-Diverging Nozzle | Tennessee Tech</title>
-<meta name="description" content="Tennessee Tech capstone: a 3D-printed converging-diverging nozzle and schlieren rig for an undergraduate compressible flow lab. Videos, test rig and results.">
-<meta property="og:title" content="Design and Implementation of a Compressible Flow Lab using Converging-Diverging Nozzle">
-<meta property="og:description" content="Tennessee Tech Mechanical Engineering capstone, Fall 2026. Schlieren videos of shock diamonds from a Mach 2 nozzle.">
+<title>Mach 2 Nozzle Lab | Tennessee Tech Senior Design</title>
+<meta name="description" content="A 3D-printed Mach 2 nozzle and schlieren imaging rig that lets Tennessee Tech students see shock waves. Videos, design, data and results.">
+<link rel="canonical" href="https://alholman4275-maker.github.io/cd-nozzle/">
+<meta name="theme-color" content="#4B2E83">
+<meta name="color-scheme" content="light">
+<meta name="author" content="John Goins, Zachary Fisher, Allyson Holman, Raj Patel">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CD Nozzle Lab, Tennessee Tech">
+<meta property="og:title" content="Making supersonic flow visible | Mach 2 Nozzle Lab">
+<meta property="og:description" content="A 3D-printed Mach 2 nozzle and schlieren imaging rig that lets Tennessee Tech students see shock waves. Videos, design, data and results.">
+<meta property="og:url" content="https://alholman4275-maker.github.io/cd-nozzle/">
 <meta property="og:image" content="https://alholman4275-maker.github.io/cd-nozzle/img/og-image.jpg">
-<meta name="theme-color" content="#4F2D7F">
-<link rel="icon" href="img/logo.png">
-<style>
-:root{
-  --purple:#4F2D7F; --gold:#FFC72C; --ink:#1F1F24; --muted:#55555F;
-  --rule:#D0CCD8; --tint:#F3F0F8; --bg:#FFFFFF;
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Schlieren image of shock diamonds in the jet from our Mach 2 nozzle, with the title Making supersonic flow visible">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Making supersonic flow visible | Mach 2 Nozzle Lab">
+<meta name="twitter:description" content="A 3D-printed Mach 2 nozzle and schlieren imaging rig that lets Tennessee Tech students see shock waves.">
+<meta name="twitter:image" content="https://alholman4275-maker.github.io/cd-nozzle/img/og-image.jpg">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="img/tech-seal-purple.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/pt-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/arvo-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="img/schlieren-result-1400.webp" imagesrcset="img/schlieren-result-800.webp 800w, img/schlieren-result-1400.webp 1400w, img/schlieren-result-2200.webp 2200w" imagesizes="(min-width: 960px) 52vw, 92vw" fetchpriority="high">
+<link rel="stylesheet" href="css/site.css">
+<script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  "name": "Design and Implementation of a Compressible Flow Lab using a Converging-Diverging Nozzle",
+  "alternativeHeadline": "Making supersonic flow visible",
+  "description": "A 3D-printed Mach 2 converging-diverging nozzle, a compressed-air test rig with pressure and temperature sensors, and a single-mirror schlieren system that shows the shock waves, built as a future Gas Dynamics lab.",
+  "url": "https://alholman4275-maker.github.io/cd-nozzle/",
+  "image": "https://alholman4275-maker.github.io/cd-nozzle/img/og-image.jpg",
+  "dateCreated": "2026-12",
+  "inLanguage": "en-US",
+  "keywords": "converging-diverging nozzle, Mach 2, schlieren imaging, shock diamonds, compressible flow, senior design",
+  "author": [
+    {"@type": "Person", "name": "John Goins", "sameAs": "https://www.linkedin.com/in/jogo2004/"},
+    {"@type": "Person", "name": "Zachary Fisher", "sameAs": "https://www.linkedin.com/in/zachary-a-fisher/"},
+    {"@type": "Person", "name": "Allyson Holman", "sameAs": "https://www.linkedin.com/in/allyson-holman/"},
+    {"@type": "Person", "name": "Raj Patel", "sameAs": "https://www.linkedin.com/in/raj-patel2026/"}
+  ],
+  "contributor": {"@type": "Person", "name": "Dr. Udit Sharma", "description": "Faculty advisor"},
+  "sourceOrganization": {"@type": "CollegeOrUniversity", "name": "Tennessee Technological University", "department": "Department of Mechanical Engineering"}
 }
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-img,video{max-width:100%;display:block}
-a{color:var(--purple)}
-.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
-
-/* Header */
-header{padding:22px 0 18px;text-align:center}
-.head{display:flex;align-items:center;gap:20px}
-.head img{width:96px;height:96px;flex:none}
-.head .t{flex:1;text-align:left}
-h1{margin:0;color:var(--purple);font-size:clamp(1.35rem,3.6vw,2.15rem);line-height:1.2;font-weight:800}
-h1 span{display:block;font-size:.78em;font-weight:700;margin-top:4px}
-.team{margin:10px 0 2px;font-weight:700;font-size:1.02rem}
-.meta{margin:0;color:var(--muted);font-size:.9rem}
-.bar{height:8px;background:var(--purple);border-bottom:4px solid var(--gold)}
-
-/* Nav */
-nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);border-bottom:1px solid var(--rule);backdrop-filter:saturate(1.4) blur(6px)}
-nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-nav .wrap::-webkit-scrollbar{display:none}
-nav a{flex:none;padding:10px 12px;font-size:.9rem;font-weight:600;text-decoration:none;color:var(--purple);white-space:nowrap}
-nav a:hover{background:var(--tint)}
-
-/* Sections */
-section{margin:30px 0}
-h2{margin:0 0 14px;background:var(--purple);color:#fff;font-size:1.2rem;font-weight:700;
-  padding:9px 14px;border-bottom:3px solid var(--gold)}
-.lead{color:var(--purple);font-weight:700;font-size:1.05rem;margin:0 0 8px}
-p{margin:0 0 12px}
-figure{margin:0 0 18px}
-figure img{width:100%;height:auto;border:1px solid var(--rule);background:#fff}
-figcaption{font-size:.88rem;color:var(--muted);margin-top:6px}
-figcaption b{color:var(--ink)}
-
-/* Params */
-.params{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--purple);margin:6px 0 8px}
-.params div{text-align:center;border-right:1px solid var(--rule)}
-.params div:last-child{border-right:0}
-.params span{display:block;background:var(--purple);color:#fff;font-weight:700;font-size:.88rem;padding:7px 4px}
-.params b{display:block;padding:9px 4px;font-size:1rem;font-weight:600}
-@media (max-width:720px){.params{grid-template-columns:repeat(3,1fr)}.params div:nth-child(3){border-right:0}}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
-.stat{background:var(--tint);border-left:4px solid var(--purple);padding:10px 12px}
-.stat b{display:block;color:var(--purple);font-size:1.25rem}
-.stat span{font-size:.85rem;color:var(--muted)}
-
-/* Videos */
-.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
-.vid{background:var(--tint);border:1px solid var(--rule)}
-.vid video{width:100%;aspect-ratio:1/1;background:#000;object-fit:contain}
-.vid .cap{padding:10px 12px 12px}
-.vid h3{margin:0 0 4px;font-size:1rem;color:var(--purple)}
-.vid p{margin:0;font-size:.9rem}
-.vid .src{display:block;margin-top:6px;font-size:.78rem;color:var(--muted)}
-.note{font-size:.88rem;color:var(--muted)}
-
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-ul{margin:0 0 12px;padding-left:20px}
-li{margin-bottom:6px}
-.regimes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 16px}
-.regimes div{background:var(--tint);border-top:4px solid var(--purple);padding:10px 12px;font-size:.92rem}
-.regimes b{display:block;color:var(--purple)}
-
-/* Schlieren explainer */
-.sch{border:1px solid var(--rule);background:#fff}
-.sch-diagram{width:100%;height:auto;display:block;background:#FAF9FC;border-bottom:1px solid var(--rule)}
-.sch .lbl{font:600 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink)}
-.sch .lbl.muted{fill:var(--muted);font-weight:500}
-.sch .lbl.red{fill:#C0392B}
-.sch-diagram g{transition:opacity .35s}
-.sch[data-step="1"] .s2,.sch[data-step="1"] .s3,.sch[data-step="1"] .s4,
-.sch[data-step="2"] .s3,.sch[data-step="2"] .s4,
-.sch[data-step="3"] .s4{opacity:0}
-.sch[data-step="4"] .s4 ~ * {}
-.sch-panel{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:14px;align-items:start}
-.view{text-align:center;font-size:.75rem;color:var(--muted)}
-.view svg{width:110px;height:110px;display:block;margin:0 auto 4px}
-.vbg{fill:#f4f4f4;transition:fill .35s}
-.sch[data-step="1"] .vbg{fill:#111}
-.sch[data-step="3"] .vbg,.sch[data-step="4"] .vbg{fill:#9a9aa2}
-.v4{opacity:0;transition:opacity .35s}
-.sch[data-step="4"] .v4{opacity:1}
-.txt{display:grid}
-.step-t{grid-area:1/1;visibility:hidden;margin:0}
-.sch[data-step="1"] [data-s="1"],.sch[data-step="2"] [data-s="2"],.sch[data-step="3"] [data-s="3"],.sch[data-step="4"] [data-s="4"]{visibility:visible}
-.sch-nav{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:10px}
-.sch-nav button{font:inherit;font-weight:700;border:1px solid var(--purple);background:#fff;color:var(--purple);min-width:44px;height:44px;border-radius:22px;cursor:pointer}
-.sch-nav .dots{display:flex;gap:6px}
-.sch-nav button[aria-current="step"]{background:var(--purple);color:#fff}
-.sch-nav .prev,.sch-nav .next{font-size:1.4rem;line-height:1}
-.sch-scroll{overflow-x:auto;border-bottom:1px solid var(--rule)}
-.sch-scroll .sch-diagram{border-bottom:0}
-@media (max-width:720px){.sch-scroll .sch-diagram{min-width:620px}.sch-panel{grid-template-columns:1fr}.sch-nav .dots button{min-width:40px}}
-footer{margin-top:36px;border-top:4px solid var(--gold);background:var(--purple);color:#fff;font-size:.88rem}
-footer .wrap{padding-top:18px;padding-bottom:22px}
-footer p{margin:0 0 8px}
-footer a{color:var(--gold)}
-
-@media (max-width:720px){
-  .head{flex-direction:column;gap:10px}
-  .head .t{text-align:center}
-  .head img{width:76px;height:76px}
-  .grid2,.regimes{grid-template-columns:1fr}
-  .trio{grid-template-columns:1fr 1fr 1fr;gap:8px}
-  .trio figcaption{font-size:.78rem}
-  .vids{grid-template-columns:1fr}
-}
-</style>
+</script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5L2.5 20h19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.25" fill="currentColor"/></symbol>
+  <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor"/><path d="M7.2 10v7M7.2 7.2v.1M11 17v-4.2c0-1.6 1-2.6 2.3-2.6s2.1.9 2.1 2.6V17M11 10v7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M17 14v5H5V7h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 16l4-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-jet" viewBox="0 0 24 24"><path d="M2 8h5l3 3h2l3-3h7M2 16h5l3-3h2l3 3h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 10.5v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.3" r="1.25" fill="currentColor"/></symbol>
+</svg>
 
-<header>
-  <div class="wrap head">
-    <img src="img/logo.png" width="96" height="96" alt="Tennessee Tech Mechanical &amp; Nuclear Engineering seal">
-    <div class="t">
-      <h1>Design and Implementation of a Compressible Flow Lab using Converging-Diverging Nozzle</h1>
-      <p class="team">John Goins, Zachary Fisher, Allyson Holman, Raj Patel</p>
-      <p class="meta">Faculty Advisor: Dr. Udit Sharma · Department of Mechanical Engineering, Tennessee Technological University · Fall 2026</p>
-    </div>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="top-bar">
+  <div class="container header-inner">
+    <a class="brand" href="#top">
+      <img src="img/tech-seal-purple.svg" alt="" width="42" height="42">
+      <span class="brand-text"><span class="brand-name">CD Nozzle Lab</span><span class="brand-sub">Tennessee Tech · ME Senior Design</span></span><span class="visually-hidden">, back to top</span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="Main">
+      <ul>
+        <li><a href="#summary">Story</a></li>
+        <li><a href="#how">Science</a></li>
+        <li><a href="#design">Design</a></li>
+        <li><a href="#rig">Testing</a></li>
+        <li><a href="#results">Results</a></li>
+        <li><a href="#team">Team</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn--primary btn--small header-cta" href="#videos"><span class="cta-long">Watch the shock waves</span><span class="cta-short">Watch</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav"><svg aria-hidden="true"><use href="#i-menu"/></svg><span class="visually-hidden">Menu</span></button>
   </div>
 </header>
-<div class="bar"></div>
 
-<nav aria-label="Sections">
-  <div class="wrap">
-    <a href="#summary">Summary</a>
-    <a href="#videos">Videos</a>
-    <a href="#rig">Test rig</a>
-    <a href="#nozzles">Nozzles</a>
-    <a href="#how">How it works</a>
-    <a href="#schlieren">Schlieren</a>
-    <a href="#team">Team</a>
-  </div>
-</nav>
+<main id="main" tabindex="-1">
 
-<main class="wrap">
-
-<section id="summary">
-  <h2>Project Summary</h2>
-  <p class="lead">Students learn supersonic flow on paper but never see it.</p>
-  <p>We designed a planar Mach 2 converging-diverging nozzle, 3D-printed it in one piece from carbon-fiber PETG, and built a compressed-air test rig that measures pressure and temperature during each run. A schlieren optical system makes the shock waves in the exit jet visible, and supply pressure alone moves the jet through over-, perfectly and under-expanded flow. The rig is ready to become a hands-on Gas Dynamics lab at Tennessee Tech.</p>
-
-  <figure>
-    <a href="img/nozzle-cutaway.webp"><img src="img/nozzle-cutaway.webp" width="1800" height="600" alt="Section view of the nozzle colored by Mach number, from about 0 at the inlet to 2 at the exit"></a>
-    <figcaption><b>Nozzle section view</b> with the quasi-1D isentropic Mach number distribution. Flow is left to right.</figcaption>
-  </figure>
-
-  <p class="lead" style="margin-top:4px">Design parameters</p>
-  <div class="params">
-    <div><span>Exit Mach</span><b>2.0</b></div>
-    <div><span>Throat (mm)</span><b>20 × 5.9</b></div>
-    <div><span>Exit (mm)</span><b>20 × 10.3</b></div>
-    <div><span>A<sub>e</sub>/A*</span><b>1.73</b></div>
-    <div><span>Supply</span><b>100 psig</b></div>
-    <div><span>Material</span><b>PETG-CF</b></div>
-  </div>
-  <div class="stats">
-    <div class="stat"><b>18.7 psia</b><span>Peak exit-duct pressure (17.8 psia in a second run; ambient 14.3 psia)</span></div>
-    <div class="stat"><b>130 psig</b><span>Maximum supply from lab compressor and receiver tanks</span></div>
-    <div class="stat"><b>$1,044.78</b><span>Total cost, less than half the lowest proposed budget</span></div>
-  </div>
-</section>
-
-<section id="videos">
-  <h2>Schlieren and Test Videos</h2>
-  <p>Tap a video to play. The videos were stabilized and flicker-reduced in software. They start muted, so tap the speaker icon for sound. Tap any image on this page to see it full size.</p>
-  <div class="vids">
-    <article class="vid">
-      <video controls playsinline muted preload="none" poster="video/IMG_2485.jpg" width="480" height="480">
-        <source src="video/IMG_2485.mp4" type="video/mp4">
-      </video>
-      <div class="cap"><h3>Shock diamonds, close-up</h3><p>The clearest view. The repeating bright and dark cells along the jet are shock diamonds: oblique shocks and expansion waves bouncing between the edges of the jet. They form only when the air leaving the nozzle is supersonic. Near the end the valve closes and the pattern fades.</p><span class="src">IMG_2485 · 0:10</span></div>
-    </article>
-    <article class="vid">
-      <video controls playsinline muted preload="none" poster="video/NOV2A.jpg" width="480" height="480">
-        <source src="video/NOV2A.mp4" type="video/mp4">
-      </video>
-      <div class="cap"><h3>Shock cells with the pressure transmitter installed</h3><p>The nozzle runs with the pressure transmitter (cable at top left) attached. The bright, slanted cells along the jet are the shock-diamond pattern, steady for the whole clip.</p><span class="src">Nov 2 test, clip 1 · 0:31</span></div>
-    </article>
-    <article class="vid">
-      <video controls playsinline muted preload="none" poster="video/KNIFE.jpg" width="480" height="480">
-        <source src="video/KNIFE.mp4" type="video/mp4">
-      </video>
-      <div class="cap"><h3>Knife-edge schlieren</h3><p>Filmed with a razor-blade knife edge at the focus. The nozzle is on the right and the jet flows to the left. Once the flow starts, a row of shock cells forms along the jet.</p><span class="src">Knife-edge test · 0:39</span></div>
-    </article>
-    <article class="vid">
-      <video controls playsinline muted preload="none" poster="video/HAND.jpg" width="500" height="500">
-        <source src="video/HAND.mp4" type="video/mp4">
-      </video>
-      <div class="cap"><h3>Heat from a hand: free convection</h3><p>No compressed air here. Warm air rising off a hand is a little less dense than the room air around it, and the schlieren system shows it moving. This is natural (free) convection: the air moves only because of the temperature difference. It shows how sensitive the optics are.</p><span class="src">Hand-heat test · 0:12</span></div>
-    </article>
-    <article class="vid">
-      <video controls playsinline muted preload="none" poster="video/IMG_2482.jpg" width="480" height="480">
-        <source src="video/IMG_2482.mp4" type="video/mp4">
-      </video>
-      <div class="cap"><h3>Full test run</h3><p>From valve opening to shutdown. The field is steady before the air starts. Once it flows, shock diamonds appear in the jet, and vibration from the flow makes the background brighten and dim.</p><span class="src">IMG_2482 · 1:54</span></div>
-    </article>
-    <article class="vid">
-      <video controls playsinline muted preload="none" poster="video/NOV2B.jpg" width="480" height="480">
-        <source src="video/NOV2B.mp4" type="video/mp4">
-      </video>
-      <div class="cap"><h3>Shock cells against a darker background</h3><p>The same setup in a second clip. Partway through, the background darkens and the bright shock cells stand out more and more until the flow stops.</p><span class="src">Nov 2 test, clip 2 · 0:27</span></div>
-    </article>
-    <article class="vid">
-      <video controls playsinline muted preload="none" poster="video/IMG_2487.jpg" width="480" height="480">
-        <source src="video/IMG_2487.mp4" type="video/mp4">
-      </video>
-      <div class="cap"><h3>Long run, shock cells holding steady</h3><p>A longer run from a different camera position. The shock cells stay in place while the background flashes. That shows the flashing comes from rig vibration moving the light across the knife edge, not from the flow itself.</p><span class="src">IMG_2487 · 3:08</span></div>
-    </article>
-    <article class="vid">
-      <video controls playsinline muted preload="none" poster="video/IMG_2481.jpg" width="480" height="480">
-        <source src="video/IMG_2481.mp4" type="video/mp4">
-      </video>
-      <div class="cap"><h3>First schlieren test</h3><p>An early alignment test. The nozzle moves into the field of view and its exit jet shows up as a bright streak across the mirror.</p><span class="src">IMG_2481 · 0:06</span></div>
-    </article>
-    <article class="vid">
-      <video controls playsinline muted preload="none" poster="video/IMG_2488.jpg" width="480" height="480">
-        <source src="video/IMG_2488.mp4" type="video/mp4">
-      </video>
-      <div class="cap"><h3>Tuning the optics</h3><p>Filmed while the light source and camera were being adjusted, so brightness and focus change throughout. The jet and its shock cells are clearest around the middle of the clip.</p><span class="src">IMG_2488 · 3:58</span></div>
-    </article>
-  </div>
-</section>
-
-<section id="rig">
-  <h2>Test Rig and Instrumentation</h2>
-  <div class="grid2">
-    <figure>
-      <a href="img/test-rig.webp"><img src="img/test-rig.webp" width="1400" height="832" loading="lazy" alt="Assembled test rig on a purple-painted bench with ball valve, nozzle, pressure transmitter and DAQ"></a>
-      <figcaption><b>Assembled test rig</b> with ball valve, nozzle, pressure transmitter and DAQ.</figcaption>
-    </figure>
-    <figure>
-      <a href="img/schlieren-schematic.webp"><img src="img/schlieren-schematic.webp" width="1300" height="929" loading="lazy" alt="Top-view schematic: flashlight and camera 1.8 m from a concave mirror behind the nozzle, with pressure and temperature lines running to a DAQ and laptop on a cart"></a>
-      <figcaption><b>Schlieren rig layout.</b> Light from the source reflects off the mirror, passes through the jet twice and returns to the camera.</figcaption>
-    </figure>
-  </div>
-  <div class="grid2">
-    <figure>
-      <a href="img/cad-setup.webp"><img src="img/cad-setup.webp" width="930" height="806" loading="lazy" alt="CAD model of the full test setup on sawhorses: mirror, nozzle, pipe, filter-regulator, ball valve and hose"></a>
-      <figcaption><b>CAD model of the full setup</b>, from the mirror on the left to the supply hose on the right.</figcaption>
-    </figure>
-    <figure>
-      <a href="img/cad-exploded.webp"><img src="img/cad-exploded.webp" width="1400" height="438" loading="lazy" alt="Exploded CAD view of the air line: nozzle with pressure transmitter, pipe, filter-regulator, ball valve and hose"></a>
-      <figcaption><b>Exploded air line:</b> nozzle and pressure transmitter, pipe nipple, filter-regulator, ball valve and supply hose.</figcaption>
-    </figure>
-  </div>
-  <ul>
-    <li><b>Air supply:</b> lab compressor and receiver tanks, up to 130 psig</li>
-    <li><b>Sensors:</b> pressure transmitter and thermocouple, 3-channel LabVIEW DAQ</li>
-    <li><b>Schlieren:</b> single 900 mm focal-length mirror, point source and knife edge</li>
-  </ul>
-  <p class="lead">First attempt: a two-mirror Z-type system</p>
-  <p>Our first schlieren setup was a Z-type system on a 3D-printed rail, with two mirrors, a flashlight source and a phone camera. The two mirrors and the knife edge all had to line up at once, which proved too hard to keep aligned. We switched to the single-mirror layout above, which has far fewer parts to align.</p>
-  <div class="grid2">
-    <figure>
-      <a href="img/ztype-cad.webp"><img src="img/ztype-cad.webp" width="702" height="631" loading="lazy" alt="CAD render of the Z-type schlieren rail with two mirror mounts, a light-source mount and a camera clamp"></a>
-      <figcaption><b>Z-type rail, CAD.</b> Two mirror mounts, a source mount and a camera clamp on parallel rods.</figcaption>
-    </figure>
-    <figure>
-      <a href="img/ztype-photo.webp"><img src="img/ztype-photo.webp" width="1200" height="900" loading="lazy" alt="The printed yellow Z-type schlieren rail on a lab table with two round mirrors, a flashlight and a phone"></a>
-      <figcaption><b>Z-type rail, as printed.</b> Mirrors at each end, a flashlight on the right and a phone camera on the left.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section id="nozzles">
-  <h2>Nozzle Design and Prototypes</h2>
-  <figure>
-    <a href="img/schlieren-labeled.webp"><img src="img/schlieren-labeled.webp" width="1600" height="744" loading="lazy" alt="Schlieren image of the exit jet with labeled nozzle exit, shock diamonds and jet boundary"></a>
-    <figcaption><b>Result.</b> Shock diamonds at the nozzle exit confirm supersonic flow. No normal shock formed inside the printed nozzle.</figcaption>
-  </figure>
-  <p class="lead">Supply pressure alone moves the jet through all three expansion regimes.</p>
-  <div class="trio">
-    <figure>
-      <a href="img/regime-over.webp"><img src="img/regime-over.webp" width="700" height="700" loading="lazy" alt="Schlieren image of an over-expanded jet with crossing oblique shocks near the exit"></a>
-      <figcaption><b>(a) Over-expanded</b>, p<sub>e</sub> &lt; p<sub>atm</sub>. Below the design pressure. Oblique shocks squeeze the jet.</figcaption>
-    </figure>
-    <figure>
-      <a href="img/regime-perfect.webp"><img src="img/regime-perfect.webp" width="700" height="700" loading="lazy" alt="Schlieren image of a nearly perfectly expanded jet with a long, even row of weak shock cells"></a>
-      <figcaption><b>(b) Perfectly expanded</b>, p<sub>e</sub> = p<sub>atm</sub>. Near the 100 psig design point. Only weak waves remain.</figcaption>
-    </figure>
-    <figure>
-      <a href="img/regime-under.webp"><img src="img/regime-under.webp" width="700" height="700" loading="lazy" alt="Schlieren image of an under-expanded jet with large round shock cells"></a>
-      <figcaption><b>(c) Under-expanded</b>, p<sub>e</sub> &gt; p<sub>atm</sub>. Above the design pressure. The jet expands and forms large shock cells.</figcaption>
-    </figure>
-  </div>
-  <div class="grid2">
-    <figure>
-      <a href="img/schlieren-still-1.webp"><img src="img/schlieren-still-1.webp" width="1000" height="701" loading="lazy" alt="Schlieren photo of the exit jet with crossing oblique shocks"></a>
-      <figcaption><b>Schlieren still</b> from a phone camera. The crossing dark lines are oblique shocks.</figcaption>
-    </figure>
-    <figure>
-      <a href="img/schlieren-still-2.webp"><img src="img/schlieren-still-2.webp" width="1000" height="726" loading="lazy" alt="Second schlieren photo of the exit jet showing a diamond pattern of shocks"></a>
-      <figcaption><b>Schlieren still</b> from the same session, with the shock-diamond lattice repeating downstream.</figcaption>
-    </figure>
-  </div>
-  <div class="grid2">
-    <figure>
-      <a href="img/nozzle-prototypes.webp"><img src="img/nozzle-prototypes.webp" width="1300" height="836" loading="lazy" alt="Four 3D-printed nozzle prototypes next to a US quarter for scale"></a>
-      <figcaption><b>Prototypes 1 to 4</b>, planar and axisymmetric, next to a US quarter for scale.</figcaption>
-    </figure>
-    <figure>
-      <a href="img/expo-nozzles.webp"><img src="img/expo-nozzles.webp" width="1400" height="711" loading="lazy" alt="Renders and cross sections of three demo nozzles designed for Mach 1, 2 and 3"></a>
-      <figcaption><b>Expo demo nozzles</b> for Mach 1, 2 and 3, all with the same 0.25 in throat and 3/4 NPT inlet.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section id="how">
-  <h2>How It Works</h2>
-  <p class="lead">Squeeze the flow to Mach 1, then let it expand past the speed of sound.</p>
-  <p>Below the speed of sound, gas speeds up when the passage gets narrower. Above it, the opposite is true: supersonic gas speeds up when the passage gets <em>wider</em>. A converging-diverging (de Laval) nozzle uses both. The converging section accelerates the air to exactly Mach 1 at the narrowest point, the throat. The diverging section then expands it to supersonic speed. For our nozzle, an exit-to-throat area ratio of 1.73 gives Mach 2 at the exit.</p>
-  <p>The jet leaves the nozzle at its own exit pressure, which usually doesn't match the room. The mismatch forms waves that repeat down the jet as a chain of "shock diamonds":</p>
-  <div class="regimes">
-    <div><b>Over-expanded</b>p<sub>e</sub> &lt; p<sub>atm</sub>. Oblique shocks at the exit squeeze the jet inward.</div>
-    <div><b>Perfectly expanded</b>p<sub>e</sub> = p<sub>atm</sub>. The jet leaves cleanly with only weak waves. This is the design point, about 100 psig supply.</div>
-    <div><b>Under-expanded</b>p<sub>e</sub> &gt; p<sub>atm</sub>. Expansion fans at the exit let the jet spread outward.</div>
-  </div>
-  <figure>
-    <a href="img/shock-types.webp"><img src="img/shock-types.webp" width="1400" height="587" loading="lazy" alt="Diagrams of a normal shock inside a nozzle, oblique shocks at an over-expanded exit, and expansion fans at an under-expanded exit, with property changes across each wave"></a>
-    <figcaption><b>Wave types.</b> A normal shock inside the nozzle (a) drops the flow to subsonic. Oblique shocks (b) and expansion fans (c) form at the exit.</figcaption>
-  </figure>
-</section>
-
-<section id="schlieren">
-  <h2>How Schlieren Imaging Works</h2>
-  <p class="lead">Air is invisible, but a shock wave bends light. Schlieren turns that bending into brightness.</p>
-  <p class="note">Step through the diagram with the numbered buttons. On a phone, swipe the drawing sideways to see all of it.</p>
-  <div class="sch" data-step="1">
-    <div class="sch-scroll"><svg class="sch-diagram" viewBox="0 0 800 300" role="img" aria-labelledby="schT">
-      <title id="schT">Single-mirror schlieren system: point source, concave mirror, knife edge and camera</title>
-      <defs>
-        <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#E0A500"/></marker>
-        <marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#C0392B"/></marker>
-      </defs>
-      <!-- beam cone -->
-      <g class="s1 out">
-        <path d="M78,128 L744,40 L744,260 Z" fill="#FFC72C" opacity=".16"/>
-        <line x1="78" y1="128" x2="740" y2="44" stroke="#E0A500" stroke-width="2.5" marker-end="url(#ah)"/>
-        <line x1="78" y1="128" x2="740" y2="256" stroke="#E0A500" stroke-width="2.5" marker-end="url(#ah)"/>
-      </g>
-      <g class="s2 back">
-        <line x1="740" y1="56" x2="84" y2="172" stroke="#E0A500" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#ah)"/>
-        <line x1="740" y1="244" x2="84" y2="172" stroke="#E0A500" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#ah)"/>
-        <circle cx="80" cy="172" r="5" fill="#E0A500"/>
-        <text x="102" y="156" class="lbl">focus</text>
-      </g>
-      <!-- jet -->
-      <g class="s4">
-        <rect x="600" y="132" width="44" height="34" fill="#2b2b33"/>
-        <text x="622" y="186" class="lbl" text-anchor="middle">nozzle</text>
-        <path d="M600,138 L470,132 L470,166 L600,160 Z" fill="#4F2D7F" opacity=".14"/>
-        <path d="M600,138 L570,160 L540,138 L510,160 L480,138 M600,160 L570,138 L540,160 L510,138 L480,160" stroke="#4F2D7F" stroke-width="1.6" fill="none"/>
-        <text x="520" y="122" class="lbl" text-anchor="middle">shock diamonds</text>
-        <line x1="740" y1="118" x2="560" y2="148" stroke="#C0392B" stroke-width="2.5"/>
-        <line x1="560" y1="148" x2="84" y2="196" stroke="#C0392B" stroke-width="2.5" marker-end="url(#ahr)"/>
-        <text x="300" y="250" class="lbl red">bent ray lands below the focus and hits the blade</text>
-      </g>
-      <!-- source -->
-      <circle cx="70" cy="128" r="9" fill="#FFC72C" stroke="#7a5b00"/>
-      <text x="96" y="114" class="lbl">point light source</text>
-      <!-- knife -->
-      <g class="s3">
-        <path d="M66,176 L94,176 L94,290 L66,290 Z" fill="#55555F"/>
-        <path d="M66,176 L94,176" stroke="#1F1F24" stroke-width="2"/>
-        <text x="104" y="282" class="lbl">knife edge (razor blade)</text>
-      </g>
-      <!-- camera -->
-      <rect x="14" y="156" width="40" height="32" rx="5" fill="#1F1F24"/>
-      <circle cx="54" cy="172" r="6" fill="#55555F"/>
-      <text x="14" y="216" class="lbl">camera</text>
-      <!-- mirror -->
-      <path d="M752,30 Q724,150 752,270" fill="none" stroke="#1F1F24" stroke-width="7" stroke-linecap="round"/>
-      <text x="700" y="22" class="lbl">concave mirror</text>
-      <text x="400" y="22" class="lbl muted" text-anchor="middle">1.8 m apart (twice the mirror's 900 mm focal length)</text>
-    </svg></div>
-    <div class="sch-panel">
-      <div class="view" aria-hidden="true">
-        <svg viewBox="0 0 100 100">
-          <defs><clipPath id="cc"><circle cx="50" cy="50" r="46"/></clipPath></defs>
-          <rect width="100" height="100" fill="#111"/>
-          <g clip-path="url(#cc)">
-            <rect class="vbg" width="100" height="100"/>
-            <g class="v4">
-              <rect x="0" y="42" width="34" height="18" fill="#111"/>
-              <path d="M34,43 L44,58 L54,43 L64,58 L74,43 L84,58 M34,58 L44,43 L54,58 L64,43 L74,58 L84,43" stroke="#2a2a2a" stroke-width="2" fill="none"/>
-              <path d="M35,44 L45,59 L55,44 L65,59 L75,44 L85,59" stroke="#f2f2f2" stroke-width="1.2" fill="none" transform="translate(1.5,0)"/>
-            </g>
-          </g>
-        </svg>
-        <span>What the camera sees</span>
+<!-- ===================== 1 · HERO ===================== -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <span class="wordmark" aria-hidden="true" data-text="MACH 2"></span>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">Tennessee Tech · Mechanical Engineering · Senior Design 2026</span>
+      <h1 id="hero-title">Making supersonic flow <span class="hl">visible.</span></h1>
+      <p class="hero-sub">We designed and 3D-printed a Mach 2 nozzle, built a test rig around it, and used schlieren imaging to film the shock waves, so future students can see what they only read about.</p>
+      <div class="hero-actions">
+        <a class="btn btn--gold" href="#videos">Watch the shock waves <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn--outline-light" href="#how">How it works</a>
       </div>
-      <div class="txt">
-        <p class="step-t" data-s="1"><b>1. A tiny light.</b> A small, bright point of light (an LED behind a pinhole) shines at a concave mirror, the same shape as a telescope mirror.</p>
-        <p class="step-t" data-s="2"><b>2. The mirror focuses it.</b> The mirror reflects the light back and focuses it to a sharp point. Because the source sits at twice the focal length, the light returns to almost the same spot. A camera placed there sees the whole mirror lit up evenly.</p>
-        <p class="step-t" data-s="3"><b>3. Block half the light.</b> A razor blade, the "knife edge", slides into the focused point and blocks about half of it. The mirror dims evenly to gray. Now the system is sensitive: any ray that moves even a fraction of a millimeter at the focus changes brightness.</p>
-        <p class="step-t" data-s="4"><b>4. Turn on the flow.</b> A shock compresses the air, and denser air bends light slightly, like a weak lens. Rays passing through a shock are deflected, so they land a little above or below the focus. Rays pushed into the blade get blocked and that spot turns dark. Rays pushed away from it get through and that spot turns bright. The invisible shocks show up as dark and light lines.</p>
+      <p class="hero-byline">By <a href="https://www.linkedin.com/in/jogo2004/" rel="noopener">John Goins</a>, <a href="https://www.linkedin.com/in/zachary-a-fisher/" rel="noopener">Zachary Fisher</a>, <a href="https://www.linkedin.com/in/allyson-holman/" rel="noopener">Allyson Holman</a> and <a href="https://www.linkedin.com/in/raj-patel2026/" rel="noopener">Raj Patel</a> · Advisor: Dr. Udit Sharma</p>
+    </div>
+    <figure class="hero-figure">
+      <img src="img/schlieren-result-1400.webp" srcset="img/schlieren-result-800.webp 800w, img/schlieren-result-1400.webp 1400w, img/schlieren-result-2200.webp 2200w" sizes="(min-width: 960px) 52vw, 92vw" width="1400" height="651" fetchpriority="high" alt="Schlieren photo of our jet: the black nozzle on the left, and a chain of crossing dark lines (shock waves) in the air leaving it to the right.">
+      <figcaption>A real schlieren photo of our nozzle's jet. The crossing dark lines are shock waves, which only form when the air is moving faster than sound.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="container facts">
+  <div class="facts-card" role="list" aria-label="Quick facts">
+    <div class="fact reveal" role="listitem"><span class="fact-num">Mach <span data-count="2">2</span></span><span class="fact-label">Design exit speed, about 1,680 ft/s (twice the speed of sound)</span></div>
+    <div class="fact reveal" role="listitem" style="--d:60ms"><span class="fact-num">$<span data-count="576">576</span></span><span class="fact-label">In parts to build the rig again (we spent $1,044.78 in total)</span></div>
+    <div class="fact reveal" role="listitem" style="--d:120ms"><span class="fact-num"><span data-count="130">130</span><small>psig</small></span><span class="fact-label">Highest supply pressure we tested</span></div>
+    <div class="fact reveal" role="listitem" style="--d:180ms"><span class="fact-num">Under $5</span><span class="fact-label">Of filament per printed nozzle</span></div>
+  </div>
+</div>
+
+<!-- ===================== 2 · PROBLEM ===================== -->
+<section class="section" id="summary" aria-labelledby="summary-title">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">01 · The problem</span>
+      <h2 id="summary-title">You can't learn what you can't see.</h2>
+      <p class="lead">Students in Thermodynamics II and Gas Dynamics learn compressible flow, the physics of fast-moving gas, only from equations and property tables. Tennessee Tech has no hands-on compressible flow experiment, so students never see choked flow or a shock wave.</p>
+    </div>
+    <div class="prose reveal brief">
+        <p><strong>Our brief:</strong> build a small, safe, low-cost converging-diverging nozzle rig that can become a regular Gas Dynamics lab. A converging-diverging (CD) nozzle is a tube that narrows to a throat and then widens again. With enough pressure behind it, the air leaving it moves faster than sound.</p>
+        <p>We set three requirements, and every section below follows from them.</p>
       </div>
-      <div class="sch-nav">
-        <button type="button" class="prev" aria-label="Previous step">‹</button>
-        <span class="dots"><button type="button" data-go="1">1</button><button type="button" data-go="2">2</button><button type="button" data-go="3">3</button><button type="button" data-go="4">4</button></span>
-        <button type="button" class="next" aria-label="Next step">›</button>
+      <ol class="grid grid-3" style="list-style:none;padding:0;margin:0">
+        <li class="card req-card reveal"><span class="icon-badge"><svg aria-hidden="true"><use href="#i-jet"/></svg></span><h3>Reach Mach&nbsp;2</h3><p>Twice the speed of sound at the nozzle exit. Mach number is the flow speed divided by the speed of sound.</p></li>
+        <li class="card req-card reveal" style="--d:60ms"><span class="icon-badge"><svg aria-hidden="true"><use href="#i-gauge"/></svg></span><h3>Measure it</h3><p>Record pressure and temperature during every run with sensors and a data acquisition (DAQ) system.</p></li>
+        <li class="card req-card reveal" style="--d:120ms"><span class="icon-badge"><svg aria-hidden="true"><use href="#i-eye"/></svg></span><h3>See the shock waves</h3><p>Use schlieren imaging, an optical method that turns changes in air density into light and dark lines.</p></li>
+      </ol>
+  </div>
+</section>
+
+<!-- ===================== 3 · SCIENCE ===================== -->
+<section class="section section--tint" id="how" aria-labelledby="how-title">
+  <span class="wordmark" aria-hidden="true" data-text="MACH 2" style="right:-0.06em;top:0.1em"></span>
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">02 · The science</span>
+      <h2 id="how-title">Squeeze it to Mach&nbsp;1, then let it expand.</h2>
+      <p class="lead">A converging-diverging nozzle, also called a de Laval nozzle, narrows to a throat and then widens again. That shape alone pushes air past the speed of sound.</p>
+    </div>
+    <div class="science-grid">
+      <div class="reveal">
+        <div class="diagram-card">
+          <div class="diagram-scroll" data-label="Nozzle diagram, scrolls sideways on small screens">
+            <svg viewBox="0 0 760 540" role="img" aria-labelledby="nz-title nz-desc" class="nozzle-svg">
+              <title id="nz-title">How Mach number and pressure change along a converging-diverging nozzle</title>
+              <desc id="nz-desc">Side view of a planar nozzle. Air enters on the left, the passage narrows to the throat where the flow reaches Mach 1, then widens to the exit where it reaches Mach 2. Below, a graph shows Mach number rising from about 0.2 to 2 along the nozzle while pressure falls to about 13 percent of the supply pressure.</desc>
+              <defs>
+                <linearGradient id="flowGrad" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="720" y2="0">
+                  <stop offset="0" stop-color="#3B82C4"/>
+                  <stop offset="0.3" stop-color="#8DB6E2"/>
+                  <stop offset="0.426" stop-color="#FFFFFF"/>
+                  <stop offset="0.6" stop-color="#C9AEEA"/>
+                  <stop offset="1" stop-color="#753BBD"/>
+                </linearGradient>
+                <marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2A1747"/></marker>
+              </defs>
+              <path d="M40.0,66.0 L50.0,66.0 L60.0,66.0 L70.0,66.0 L80.0,66.0 L90.0,66.0 L100.0,66.0 L110.0,66.0 L120.0,66.3 L130.0,67.3 L140.0,68.9 L150.0,71.1 L160.0,73.8 L170.0,77.0 L180.0,80.7 L190.0,84.7 L200.0,89.0 L210.0,93.4 L220.0,98.0 L230.0,102.6 L240.0,107.0 L250.0,111.3 L260.0,115.3 L270.0,119.0 L280.0,122.2 L290.0,124.9 L300.0,127.1 L310.0,128.7 L320.0,129.7 L330.0,130.0 L340.0,128.4 L350.0,127.0 L360.0,125.7 L370.0,124.4 L380.0,123.1 L390.0,121.9 L400.0,120.8 L410.0,119.6 L420.0,118.5 L430.0,117.4 L440.0,116.4 L450.0,115.3 L460.0,114.4 L470.0,113.4 L480.0,112.4 L490.0,111.5 L500.0,110.7 L510.0,109.8 L520.0,109.0 L530.0,108.2 L540.0,107.5 L550.0,106.8 L560.0,106.1 L570.0,105.5 L580.0,104.9 L590.0,104.3 L600.0,103.8 L610.0,103.4 L620.0,102.9 L630.0,102.5 L640.0,102.2 L650.0,101.8 L660.0,101.6 L670.0,101.3 L680.0,101.1 L690.0,101.0 L700.0,100.9 L710.0,100.8 L720.0,100.8 L720.0,239.2 L710.0,239.2 L700.0,239.1 L690.0,239.0 L680.0,238.9 L670.0,238.7 L660.0,238.4 L650.0,238.2 L640.0,237.8 L630.0,237.5 L620.0,237.1 L610.0,236.6 L600.0,236.2 L590.0,235.7 L580.0,235.1 L570.0,234.5 L560.0,233.9 L550.0,233.2 L540.0,232.5 L530.0,231.8 L520.0,231.0 L510.0,230.2 L500.0,229.3 L490.0,228.5 L480.0,227.6 L470.0,226.6 L460.0,225.6 L450.0,224.7 L440.0,223.6 L430.0,222.6 L420.0,221.5 L410.0,220.4 L400.0,219.2 L390.0,218.1 L380.0,216.9 L370.0,215.6 L360.0,214.3 L350.0,213.0 L340.0,211.6 L330.0,210.0 L320.0,210.3 L310.0,211.3 L300.0,212.9 L290.0,215.1 L280.0,217.8 L270.0,221.0 L260.0,224.7 L250.0,228.7 L240.0,233.0 L230.0,237.4 L220.0,242.0 L210.0,246.6 L200.0,251.0 L190.0,255.3 L180.0,259.3 L170.0,263.0 L160.0,266.2 L150.0,268.9 L140.0,271.1 L130.0,272.7 L120.0,273.7 L110.0,274.0 L100.0,274.0 L90.0,274.0 L80.0,274.0 L70.0,274.0 L60.0,274.0 L50.0,274.0 L40.0,274.0 Z" fill="url(#flowGrad)"/>
+              <path d="M40.0,66.0 L50.0,66.0 L60.0,66.0 L70.0,66.0 L80.0,66.0 L90.0,66.0 L100.0,66.0 L110.0,66.0 L120.0,66.3 L130.0,67.3 L140.0,68.9 L150.0,71.1 L160.0,73.8 L170.0,77.0 L180.0,80.7 L190.0,84.7 L200.0,89.0 L210.0,93.4 L220.0,98.0 L230.0,102.6 L240.0,107.0 L250.0,111.3 L260.0,115.3 L270.0,119.0 L280.0,122.2 L290.0,124.9 L300.0,127.1 L310.0,128.7 L320.0,129.7 L330.0,130.0 L340.0,128.4 L350.0,127.0 L360.0,125.7 L370.0,124.4 L380.0,123.1 L390.0,121.9 L400.0,120.8 L410.0,119.6 L420.0,118.5 L430.0,117.4 L440.0,116.4 L450.0,115.3 L460.0,114.4 L470.0,113.4 L480.0,112.4 L490.0,111.5 L500.0,110.7 L510.0,109.8 L520.0,109.0 L530.0,108.2 L540.0,107.5 L550.0,106.8 L560.0,106.1 L570.0,105.5 L580.0,104.9 L590.0,104.3 L600.0,103.8 L610.0,103.4 L620.0,102.9 L630.0,102.5 L640.0,102.2 L650.0,101.8 L660.0,101.6 L670.0,101.3 L680.0,101.1 L690.0,101.0 L700.0,100.9 L710.0,100.8 L720.0,100.8 L720,84.8 L40,50.0 Z" fill="#2A1747"/>
+              <path d="M40.0,274.0 L50.0,274.0 L60.0,274.0 L70.0,274.0 L80.0,274.0 L90.0,274.0 L100.0,274.0 L110.0,274.0 L120.0,273.7 L130.0,272.7 L140.0,271.1 L150.0,268.9 L160.0,266.2 L170.0,263.0 L180.0,259.3 L190.0,255.3 L200.0,251.0 L210.0,246.6 L220.0,242.0 L230.0,237.4 L240.0,233.0 L250.0,228.7 L260.0,224.7 L270.0,221.0 L280.0,217.8 L290.0,215.1 L300.0,212.9 L310.0,211.3 L320.0,210.3 L330.0,210.0 L340.0,211.6 L350.0,213.0 L360.0,214.3 L370.0,215.6 L380.0,216.9 L390.0,218.1 L400.0,219.2 L410.0,220.4 L420.0,221.5 L430.0,222.6 L440.0,223.6 L450.0,224.7 L460.0,225.6 L470.0,226.6 L480.0,227.6 L490.0,228.5 L500.0,229.3 L510.0,230.2 L520.0,231.0 L530.0,231.8 L540.0,232.5 L550.0,233.2 L560.0,233.9 L570.0,234.5 L580.0,235.1 L590.0,235.7 L600.0,236.2 L610.0,236.6 L620.0,237.1 L630.0,237.5 L640.0,237.8 L650.0,238.2 L660.0,238.4 L670.0,238.7 L680.0,238.9 L690.0,239.0 L700.0,239.1 L710.0,239.2 L720.0,239.2 L720,255.2 L40,290.0 Z" fill="#2A1747"/>
+              <g stroke="#2A1747" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)" opacity="0.75">
+                <path d="M56 170h46"/><path d="M200 170h54"/><path d="M420 170h70"/><path d="M590 170h96"/>
+              </g>
+              <g class="nz-hit">
+                <rect class="nz-part" data-part="conv" x="110" y="40" width="205" height="260" fill="transparent"/>
+                <rect class="nz-part" data-part="throat" x="315" y="40" width="30" height="260" fill="transparent"/>
+                <rect class="nz-part" data-part="div" x="345" y="40" width="375" height="260" fill="transparent"/>
+              </g>
+              <g font-family="PT Sans, sans-serif" font-size="16" fill="#1A1A1A">
+                <text class="t-main" x="40" y="30" font-weight="700">Inlet</text>
+                <text class="t-main t-lg" x="215" y="30" font-weight="700" text-anchor="middle" fill="#2B5F93">Converging</text><text class="t-main t-sm" x="194" y="30" font-weight="700" text-anchor="middle" fill="#2B5F93">Converging</text>
+                <text class="t-sub" x="215" y="48" text-anchor="middle" font-size="14" fill="#2B5F93">M &lt; 1, speeds up</text>
+                <text class="t-main" x="330" y="30" font-weight="700" text-anchor="middle">Throat</text>
+                <text class="t-sub" x="330" y="48" text-anchor="middle" font-size="14">M = 1, choked</text>
+                <text class="t-main" x="532" y="30" font-weight="700" text-anchor="middle" fill="#5A2C93">Diverging</text>
+                <text class="t-sub" x="532" y="48" text-anchor="middle" font-size="14" fill="#5A2C93">M &gt; 1, keeps speeding up</text>
+                <text class="t-main" x="722" y="30" font-weight="700" text-anchor="end">Exit</text>
+                <text class="t-sub" x="722" y="48" text-anchor="end" font-size="14">M ≈ 2</text>
+                <path d="M330 56v70" stroke="#6B6B6B" stroke-dasharray="4 4" fill="none"/>
+                <text class="t-lg" x="40" y="316" font-size="14" fill="#595959">Flow →  (planar nozzle, side view; color shows Mach number: blue subsonic, white M = 1, purple supersonic)</text><text class="t-sm t-tick" x="40" y="312" fill="#595959">Color: blue subsonic, purple supersonic</text>
+              </g>
+              <g font-family="PT Sans, sans-serif" font-size="14" fill="#4A4A4A">
+                <line x1="40" y1="470" x2="720" y2="470" stroke="#9A93A8"/>
+                <line x1="40" y1="350" x2="40" y2="470" stroke="#9A93A8"/>
+                <line x1="720" y1="350" x2="720" y2="470" stroke="#9A93A8"/>
+                <line x1="40" y1="410" x2="720" y2="410" stroke="#C9C2D6" stroke-dasharray="3 5"/>
+                <line x1="40" y1="350" x2="720" y2="350" stroke="#E4DDEF"/>
+                <text class="t-tick" x="32" y="474" text-anchor="end">0</text><text class="t-tick" x="32" y="414" text-anchor="end">1</text><text class="t-tick" x="32" y="354" text-anchor="end">2</text>
+                <text class="t-tick" x="726" y="474">0</text><text class="t-tick" x="726" y="414">0.5</text><text class="t-tick" x="726" y="354">1</text>
+                <text class="t-axis" x="16" y="336" font-weight="700" fill="#5A2C93">Mach</text>
+                <text class="t-axis" x="744" y="336" font-weight="700" text-anchor="end" fill="#2B5F93">p / p₀</text>
+                <path d="M40.0,456.2 L50.0,456.2 L60.0,456.2 L70.0,456.2 L80.0,456.2 L90.0,456.2 L100.0,456.2 L110.0,456.2 L120.0,456.2 L130.0,456.0 L140.0,455.8 L150.0,455.5 L160.0,455.0 L170.0,454.4 L180.0,453.8 L190.0,452.9 L200.0,451.9 L210.0,450.7 L220.0,449.3 L230.0,447.6 L240.0,445.7 L250.0,443.5 L260.0,440.8 L270.0,437.8 L280.0,434.4 L290.0,430.4 L300.0,426.0 L310.0,421.1 L320.0,415.8 L330.0,410.0 L340.0,396.1 L350.0,390.7 L360.0,386.7 L370.0,383.3 L380.0,380.4 L390.0,377.8 L400.0,375.5 L410.0,373.3 L420.0,371.4 L430.0,369.5 L440.0,367.8 L450.0,366.2 L460.0,364.7 L470.0,363.3 L480.0,362.0 L490.0,360.8 L500.0,359.6 L510.0,358.5 L520.0,357.5 L530.0,356.5 L540.0,355.7 L550.0,354.8 L560.0,354.0 L570.0,353.3 L580.0,352.6 L590.0,352.0 L600.0,351.4 L610.0,350.9 L620.0,350.4 L630.0,350.0 L640.0,349.6 L650.0,349.3 L660.0,349.0 L670.0,348.8 L680.0,348.6 L690.0,348.4 L700.0,348.3 L710.0,348.2 L720.0,348.2" fill="none" stroke="#753BBD" stroke-width="3.5"/>
+                <path d="M40.0,354.3 L50.0,354.3 L60.0,354.3 L70.0,354.3 L80.0,354.3 L90.0,354.3 L100.0,354.3 L110.0,354.3 L120.0,354.4 L130.0,354.4 L140.0,354.6 L150.0,354.8 L160.0,355.1 L170.0,355.5 L180.0,356.0 L190.0,356.6 L200.0,357.3 L210.0,358.3 L220.0,359.5 L230.0,361.0 L240.0,362.8 L250.0,365.1 L260.0,367.9 L270.0,371.3 L280.0,375.5 L290.0,380.4 L300.0,386.1 L310.0,392.4 L320.0,399.4 L330.0,406.6 L340.0,422.6 L350.0,427.9 L360.0,431.7 L370.0,434.6 L380.0,437.0 L390.0,439.0 L400.0,440.7 L410.0,442.2 L420.0,443.6 L430.0,444.7 L440.0,445.8 L450.0,446.8 L460.0,447.6 L470.0,448.4 L480.0,449.1 L490.0,449.8 L500.0,450.3 L510.0,450.9 L520.0,451.4 L530.0,451.8 L540.0,452.3 L550.0,452.6 L560.0,453.0 L570.0,453.3 L580.0,453.6 L590.0,453.8 L600.0,454.1 L610.0,454.3 L620.0,454.5 L630.0,454.7 L640.0,454.8 L650.0,454.9 L660.0,455.1 L670.0,455.1 L680.0,455.2 L690.0,455.3 L700.0,455.3 L710.0,455.3 L720.0,455.4" fill="none" stroke="#3B82C4" stroke-width="3" stroke-dasharray="9 6"/>
+                <g class="t-lg" transform="translate(130 500)">
+                  <line x1="0" y1="0" x2="34" y2="0" stroke="#753BBD" stroke-width="3.5"/><text x="42" y="5">Mach number (solid)</text>
+                  <line x1="230" y1="0" x2="264" y2="0" stroke="#3B82C4" stroke-width="3" stroke-dasharray="9 6"/><text x="272" y="5">Pressure ÷ supply pressure (dashed)</text>
+                </g>
+                <g class="t-sm" transform="translate(40 512)">
+                  <line x1="0" y1="-7" x2="40" y2="-7" stroke="#753BBD" stroke-width="5"/><text class="t-tick" x="50" y="0">Mach number</text>
+                  <line x1="300" y1="-7" x2="340" y2="-7" stroke="#3B82C4" stroke-width="4.5" stroke-dasharray="10 7"/><text class="t-tick" x="350" y="0">Pressure ratio</text>
+                </g>
+                <text class="t-sub" x="380" y="530" text-anchor="middle" font-size="13" fill="#595959">Ideal (isentropic) values for an exit-to-throat area ratio of 1.73</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="parts">
+          <div class="part" data-part="conv"><h3>Converging</h3><p>Area decreases. Subsonic flow (M &lt; 1) speeds up as the passage narrows.</p></div>
+          <div class="part part--throat" data-part="throat"><h3>Throat</h3><p>The flow reaches exactly Mach 1. The nozzle is choked, so the mass flow is at its maximum.</p></div>
+          <div class="part part--div" data-part="div"><h3>Diverging</h3><p>Area increases. Supersonic flow (M &gt; 1) keeps speeding up as the passage widens.</p></div>
+        </div>
+      </div>
+      <div class="reveal">
+        <p class="big-quote takeaway">Below the speed of sound, a narrower passage speeds the gas up. Above it, a wider passage does.</p>
+        <p>That flip happens at Mach 1, which is why the flow can only reach the speed of sound at the narrowest point. Our exit is 1.73 times larger than our throat, which sets the exit speed at about Mach 2, as long as the supply pressure is high enough.</p>
+        <details class="math">
+          <summary>Show me the math</summary>
+          <div class="math-body">
+            <div class="eq"><span class="eq-label">Mach number</span>
+              <math display="block" aria-label="M equals u over a, where a equals the square root of gamma R T"><mi>M</mi><mo>=</mo><mfrac><mi>u</mi><mi>a</mi></mfrac><mo>,</mo><mspace width="1em"/><mi>a</mi><mo>=</mo><msqrt><mi>γ</mi><mi>R</mi><mi>T</mi></msqrt></math>
+            </div>
+            <div class="eq"><span class="eq-label">Conservation of mass</span>
+              <math display="block" aria-label="m dot equals rho V A, which is constant"><mover><mi>m</mi><mo>˙</mo></mover><mo>=</mo><mi>ρ</mi><mi>V</mi><mi>A</mi><mo>=</mo><mtext>constant</mtext></math>
+            </div>
+            <div class="eq"><span class="eq-label">Area–velocity relation</span>
+              <math display="block" aria-label="1 minus M squared, times d V over V, equals minus d A over A"><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msup><mi>M</mi><mn>2</mn></msup><mo>)</mo></mrow><mfrac><mrow><mi>d</mi><mi>V</mi></mrow><mi>V</mi></mfrac><mo>=</mo><mo>−</mo><mfrac><mrow><mi>d</mi><mi>A</mi></mrow><mi>A</mi></mfrac></math>
+              <p>When M &lt; 1 a smaller area (dA &lt; 0) means faster flow. When M &gt; 1 the sign flips, so a larger area means faster flow. At M = 1, dA must be zero: the throat.</p>
+            </div>
+            <div class="eq"><span class="eq-label">Area–Mach relation</span>
+              <math display="block" aria-label="A over A star equals 1 over M times the quantity 2 over gamma plus 1 times 1 plus gamma minus 1 over 2 M squared, raised to the power gamma plus 1 over 2 times gamma minus 1"><mfrac><mi>A</mi><msup><mi>A</mi><mo>*</mo></msup></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac><msup><mrow><mo>[</mo><mfrac><mn>2</mn><mrow><mi>γ</mi><mo>+</mo><mn>1</mn></mrow></mfrac><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mi>γ</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></mfrac><msup><mi>M</mi><mn>2</mn></msup><mo>)</mo></mrow><mo>]</mo></mrow><mfrac><mrow><mi>γ</mi><mo>+</mo><mn>1</mn></mrow><mrow><mn>2</mn><mo>(</mo><mi>γ</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mfrac></msup></math>
+              <p>For air (γ = 1.4) and M = 2, A/A* = 1.69. Our as-built nozzle is 1.73.</p>
+            </div>
+            <div class="eq"><span class="eq-label">Isentropic pressure ratio</span>
+              <math display="block" aria-label="p over p naught equals 1 plus gamma minus 1 over 2 M squared, raised to the power minus gamma over gamma minus 1"><mfrac><mi>p</mi><msub><mi>p</mi><mn>0</mn></msub></mfrac><mo>=</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mi>γ</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></mfrac><msup><mi>M</mi><mn>2</mn></msup><mo>)</mo></mrow><mrow><mo>−</mo><mfrac><mi>γ</mi><mrow><mi>γ</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></msup></math>
+              <p>At M = 2, p/p₀ = 0.128, so a jet that leaves at room pressure needs a supply of about 115 psia (100 psig) at sea level.</p>
+            </div>
+            <p class="source">Equations from J. D. Anderson, <cite>Modern Compressible Flow</cite>, 3rd ed., McGraw-Hill, 2003.</p>
+          </div>
+        </details>
+        <div class="callout shock-note">
+          <div class="callout-title"><svg aria-hidden="true"><use href="#i-info"/></svg>What is a shock wave?</div>
+          <p>When supersonic flow has to adjust suddenly, its pressure, temperature and density jump across a wave thinner than a sheet of paper, and the flow slows down. Shocks also bend light, which is what lets us photograph them.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-head reveal">
+      <h3>Turning the supply pressure up or down moves our jet through all three regimes.</h3>
+      <p>The jet leaves at its own exit pressure, p<sub>e</sub>, which rarely matches the room pressure, p<sub>atm</sub>. The mismatch sets up a chain of waves called shock diamonds.</p>
+    </div>
+    <ul class="grid grid-3 regimes" style="list-style:none;padding:0">
+      <li class="card regime reveal"><img src="img/regime-over-700.webp" width="700" height="700" loading="lazy" decoding="async" alt="Schlieren image of an over-expanded jet: narrow crossing shock lines pinch the jet just after the exit."><div class="regime-body"><span class="chip">p<sub>e</sub> &lt; p<sub>atm</sub></span><h3>Over-expanded</h3><p>Below the design pressure. Oblique shocks at the exit squeeze the jet inward.</p></div></li>
+      <li class="card regime reveal" style="--d:60ms"><img src="img/regime-perfect-700.webp" width="700" height="700" loading="lazy" decoding="async" alt="Schlieren image of a nearly perfectly expanded jet: a long, even row of faint shock cells."><div class="regime-body"><span class="chip">p<sub>e</sub> = p<sub>atm</sub></span><h3>Perfectly expanded</h3><p>Near the design point, about 100 psig at the nozzle. Only weak waves remain.</p></div></li>
+      <li class="card regime reveal" style="--d:120ms"><img src="img/regime-under-700.webp" width="700" height="700" loading="lazy" decoding="async" alt="Schlieren image of an under-expanded jet: large round shock cells as the jet bulges outward."><div class="regime-body"><span class="chip">p<sub>e</sub> &gt; p<sub>atm</sub></span><h3>Under-expanded</h3><p>Above the design pressure. Expansion fans at the exit let the jet spread out into large shock cells.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== 4 · TIMELINE ===================== -->
+<section class="section" id="journey" aria-labelledby="journey-title">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">03 · Our journey</span>
+      <h2 id="journey-title">Two semesters, month by month.</h2>
+      <p class="lead">From the first equations in January to steady shock diamonds on video in November.</p>
+    </div>
+    <div class="timeline-wrap" tabindex="0" role="region" aria-label="Project timeline, scrolls sideways on large screens">
+      <ol class="timeline">
+        <li class="tl-sem" aria-hidden="true">Spring 2026 · Senior Design 1</li>
+        <li class="tl-item"><span class="tl-dot"></span><span class="tl-date">Jan 2026</span><span class="tl-title">Senior Design 1 begins</span><p>Research, the problem statement and our first Mach 2 calculations in MATLAB.</p></li>
+        <li class="tl-item"><span class="tl-dot"></span><span class="tl-date">Feb 2026</span><span class="tl-title">Learning gas dynamics</span><p>We taught ourselves compressible flow, nozzles and shock waves, and started the MATLAB code that sizes the nozzle.</p></li>
+        <li class="tl-item"><span class="tl-dot"></span><span class="tl-date">Mar 2026</span><span class="tl-title">First faculty presentation</span><p>We presented our five-phase plan and started choosing the nozzle geometry.</p></li>
+        <li class="tl-item"><span class="tl-dot"></span><span class="tl-date">Spring 2026</span><span class="tl-title">Prototypes 1 to 4</span><p>Planar and axisymmetric prints, while the working gas changed from helium to air and the air source from a vacuum pump to a compressor.</p></li>
+        <li class="tl-item"><span class="tl-dot"></span><span class="tl-date">Apr 2026</span><span class="tl-title">Proposal and budget</span><p>Senior Design 1 report and presentation, and the first search for a compressor.</p></li>
+        <li class="tl-sem" aria-hidden="true">Fall 2026 · Senior Design 2</li>
+        <li class="tl-item"><span class="tl-dot"></span><span class="tl-date">Aug 2026</span><span class="tl-title">Senior Design 2 begins</span><p>Chose how to measure pressure, temperature and flow, and refined the nozzle in SOLIDWORKS.</p></li>
+        <li class="tl-item"><span class="tl-dot"></span><span class="tl-date">Sep 2026</span><span class="tl-title">Planar nozzle and parts list</span><p>Switched to a planar nozzle with the pressure tap built in, sent the bill of materials to Dr. Sharma and scouted compressors in Clement and Lewis Halls.</p></li>
+        <li class="tl-item"><span class="tl-dot"></span><span class="tl-date">Early Oct 2026</span><span class="tl-title">Waiting on air and optics</span><p>Still no compressor, and the mirror and flashlight order had not gone through. Dr. Andrews warned us schlieren takes time to get right.</p></li>
+        <li class="tl-item tl-item--key"><span class="tl-dot"></span><span class="tl-date">Oct 19, 2026</span><span class="tl-title">Air on</span><p>Dr. Languri approved our use of the TESLab air system. First flow and leak test; the regulator came off.</p></li>
+        <li class="tl-item tl-item--key"><span class="tl-dot"></span><span class="tl-date">Oct 21, 2026</span><span class="tl-title">First schlieren image</span><p>Oblique shocks at the nozzle exit, filmed on a phone.</p></li>
+        <li class="tl-item"><span class="tl-dot"></span><span class="tl-date">Nov 2, 2026</span><span class="tl-title">Steady shock diamonds on video</span><p>Schlieren video with the pressure transmitter installed.</p></li>
+        <li class="tl-item"><span class="tl-dot"></span><span class="tl-date">Nov 11 and 19, 2026</span><span class="tl-title">DAQ pressure runs</span><p>Exit pressure logged 1,000 times a second as the tanks emptied.</p></li>
+        <li class="tl-item tl-item--key"><span class="tl-dot"></span><span class="tl-date">Dec 2026</span><span class="tl-title">Final presentation and expo</span><p>Senior Design 2 final presentation, poster and expo.</p></li>
+      </ol>
+    </div>
+    <p class="scroll-hint">Scroll sideways to see the whole timeline.</p>
+  </div>
+</section>
+
+<!-- ===================== 5 · DESIGN ===================== -->
+<section class="section section--tint" id="design" aria-labelledby="design-title">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">04 · Design</span>
+      <h2 id="design-title">From equations to a part you can hold.</h2>
+      <p class="lead">Two equations set the whole nozzle: the area–Mach relation fixes its shape, and the pressure ratio fixes how hard the air has to be pushed.</p>
+    </div>
+    <div class="stats">
+      <div class="stat reveal"><span class="stat-num"><span data-count="1.69">1.69</span></span><span class="stat-label">Area ratio, A/A*, for Mach 2</span><span class="stat-note">Exit area ÷ throat area. As built: 1.73.</span></div>
+      <div class="stat reveal" style="--d:60ms"><span class="stat-num"><span data-count="0.128">0.128</span></span><span class="stat-label">Pressure ratio, p/p₀</span><span class="stat-note">So the supply needs about 115 psia (100 psig) at sea level.</span></div>
+      <div class="stat reveal" style="--d:120ms"><span class="stat-num"><span data-count="0.22">0.22</span><small>kg/s</small></span><span class="stat-label">Choked mass flow at 100 psig</span><span class="stat-note">About 390 SCFM of air (calculated; about 0.28 kg/s at 130 psig).</span></div>
+      <div class="stat reveal" style="--d:180ms"><span class="stat-num"><span data-count="1,680">1,680</span><small>ft/s</small></span><span class="stat-label">Exit velocity</span><span class="stat-note">With the air cooled to about −165 °F as it expands.</span></div>
+    </div>
+
+    <div class="final-nozzle" style="margin-top:clamp(32px,5vw,56px)">
+      <figure class="figure reveal">
+        <img src="img/proto-5-800.webp" width="800" height="600" loading="lazy" decoding="async" alt="CAD render of the final nozzle: a black, rectangular-channel nozzle with a round threaded inlet and a small instrument port on top.">
+        <figcaption><strong>The final nozzle (prototype 5).</strong> Printed in one piece; the round end takes the 3/4 in pipe thread.</figcaption>
+      </figure>
+      <div class="reveal">
+        <div class="table-wrap">
+          <table class="geom-table">
+            <caption>As-built geometry</caption>
+            <tbody>
+              <tr><th scope="row">Throat</th><td>20 × 5.9 mm (118 mm²)</td></tr>
+              <tr><th scope="row">Exit</th><td>20 × 10.3 mm</td></tr>
+              <tr><th scope="row">Exit-to-throat area ratio</th><td>1.73</td></tr>
+              <tr><th scope="row">Design supply</th><td>100 psig (115 psia)</td></tr>
+              <tr><th scope="row">Material</th><td>PETG-CF (carbon-fiber PETG), 100% infill</td></tr>
+              <tr><th scope="row">Build</th><td>Printed in one piece; threads tapped after printing</td></tr>
+              <tr><th scope="row">Inlet</th><td>3/4 in NPT, female</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-head reveal">
+      <h3>Four decisions that changed the design</h3>
+    </div>
+    <ol class="grid grid-2" style="list-style:none;padding:0;margin:0">
+      <li class="card decision reveal">
+        <div class="decision-head"><span class="num-badge">1</span><h3>Working gas</h3></div>
+        <p class="change"><span class="from">Helium</span><svg aria-hidden="true"><use href="#i-arrow"/></svg><span>Compressed air</span></p>
+        <p>Choked helium needs about 3 times the standard volume of air. Helium is also a safety concern: released in a poorly ventilated room it can cause asphyxiation, and the gas cylinders need careful handling. Air is safe, cheap and already on campus.</p>
+      </li>
+      <li class="card decision reveal" style="--d:60ms">
+        <div class="decision-head"><span class="num-badge">2</span><h3>Nozzle shape</h3></div>
+        <p class="change"><span class="from">Axisymmetric (round)</span><svg aria-hidden="true"><use href="#i-arrow"/></svg><span>Planar, 20 mm wide</span></p>
+        <p>Flat walls carry the pressure tap and thermocouples, and leave room for a glass side wall to look inside later.</p>
+      </li>
+      <li class="card decision reveal">
+        <div class="decision-head"><span class="num-badge">3</span><h3>Air source</h3></div>
+        <p class="change"><span class="from">Vacuum pump</span><svg aria-hidden="true"><use href="#i-arrow"/></svg><span class="from">Shop compressor</span><svg aria-hidden="true"><use href="#i-arrow"/></svg><span>TESLab compressor and tanks</span></p>
+        <p>The nozzle needs about 390 SCFM. A vacuum pump big enough would have needed a lot of power and been very expensive. A 60-gallon shop compressor gives about 11.5 SCFM, enough for only about 10 seconds of flow, which is not enough time for our instruments to gather data.</p>
+      </li>
+      <li class="card decision reveal" style="--d:60ms">
+        <div class="decision-head"><span class="num-badge">4</span><h3>Material</h3></div>
+        <p class="change"><span class="from">PLA</span><svg aria-hidden="true"><use href="#i-arrow"/></svg><span>PETG-CF</span></p>
+        <p>Tougher, stiffer and more heat resistant, for under $5 of filament per nozzle.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================== 6 · PROTOTYPES ===================== -->
+<section class="section" id="nozzles" aria-labelledby="nozzles-title">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">05 · Prototypes</span>
+      <h2 id="nozzles-title">Five nozzles to get one right.</h2>
+      <p class="lead">Each print answered a question, and each answer changed the next design.</p>
+    </div>
+    <div class="rail-wrap">
+      <div class="rail-controls" aria-hidden="false">
+        <button class="icon-btn" type="button" data-rail="prev" aria-label="Previous prototype" aria-controls="proto-rail"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+        <button class="icon-btn" type="button" data-rail="next" aria-label="Next prototype" aria-controls="proto-rail"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
+      <ul class="rail" id="proto-rail" tabindex="0" aria-label="Prototypes 1 to 5, scrolls sideways">
+        <li><article class="card proto"><img src="img/proto-1-800.webp" width="800" height="600" loading="lazy" decoding="async" alt="Prototype 1: a small tan rectangular printed nozzle."><div class="proto-body"><span class="chip">Planar · helium</span><h3>Prototype 1</h3><p>Our first, small planar nozzle. After our early research we thought the throat area could not be very big, and we were still planning to use helium, which only allowed a small amount of gas to move.</p><p>We also assumed the converging and diverging walls could be flat slopes.</p></div></article></li>
+        <li><article class="card proto"><img src="img/proto-2-800.webp" width="800" height="600" loading="lazy" decoding="async" alt="Prototype 2: a larger white rectangular printed nozzle."><div class="proto-body"><span class="chip">Planar · upsized</span><h3>Prototype 2</h3><p>Same planar shape, made bigger, because thermocouples and pressure taps are not made small enough to fit the first one.</p><p>The walls were still flat slopes, set by equations that approximate the angle, because we had not yet found method-of-characteristics (MOC) code for the wall shape. The converging and diverging sections were also the same size and slope, which is not good.</p></div></article></li>
+        <li><article class="card proto"><img src="img/proto-3-800.webp" width="800" height="600" loading="lazy" decoding="async" alt="Prototype 3: a tiny blue round printed nozzle."><div class="proto-body"><span class="chip">Axisymmetric · vacuum pump</span><h3>Prototype 3</h3><p>Only 3 mm tall, designed for a reasonably sized and priced vacuum pump, still running on helium. A vacuum pump struggles to move a large volume of gas, which is why it was so small.</p><p>It was modeled after Dr. Andrews' PhD research, with a 1 mm² throat.</p></div></article></li>
+        <li><article class="card proto"><img src="img/proto-4-800.webp" width="800" height="600" loading="lazy" decoding="async" alt="Prototype 4: a larger white round nozzle with a long converging section."><div class="proto-body"><span class="chip">Axisymmetric · air</span><h3>Prototype 4</h3><p>After the safety and cost concerns, we switched from a vacuum-driven helium system to an air compressor. That allowed a larger round nozzle with a long converging section and a gradual diverging section.</p><p>It was the last conical design before we went back to a planar one.</p></div></article></li>
+        <li><article class="card proto proto--final"><img src="img/proto-5-800.webp" width="800" height="600" loading="lazy" decoding="async" alt="Prototype 5: CAD render of the final black planar nozzle."><div class="proto-body"><span class="chip chip--gold">Final · planar Mach 2</span><h3>Prototype 5</h3><p>Planar for easy instrument hookups, and in hopes of adapting it later to see inside: how the shock forms near the throat and any friction effects in the boundary layers. It also has a larger flow area.</p><p>Printed in PETG-CF at 100% infill on a Bambu Lab A2L with a 0.6 mm hardened-steel print nozzle, with tapped NPT threads and a port for the pressure transmitter.</p></div></article></li>
+      </ul>
+    </div>
+    <div class="split" style="margin-top:clamp(32px,5vw,56px)">
+      <figure class="figure reveal">
+        <a class="zoom" href="img/prototypes-group-1400.webp" data-title="Prototypes 1 to 4"><span class="visually-hidden">Enlarge image: </span><img src="img/prototypes-group-1400.webp" srcset="img/prototypes-group-800.webp 800w, img/prototypes-group-1400.webp 1400w" sizes="(min-width: 900px) 46vw, 92vw" width="1400" height="900" loading="lazy" decoding="async" alt="Prototypes 1 to 4 lined up next to a US quarter: two rectangular planar nozzles and two round axisymmetric ones."><span class="zoom-badge" aria-hidden="true"><svg><use href="#i-expand"/></svg></span></a>
+        <figcaption>Prototypes 1 to 4 next to a US quarter (24.3 mm) for scale.</figcaption>
+      </figure>
+      <div class="reveal">
+        <h3 style="margin-bottom:16px">What printing taught us</h3>
+        <ul class="grid lessons-3" style="list-style:none;padding:0;margin:0">
+          <li class="card">FDM printing, the common melted-filament kind, reproduces the nozzle contour well enough for supersonic flow.</li>
+          <li class="card">A planar channel leaves flat walls for sensors.</li>
+          <li class="card">Threads tapped into a solid print beat printed threads.</li>
+        </ul>
       </div>
     </div>
   </div>
-  <p class="note">The deflection angles are tiny, a few thousandths of a degree, so the drawing exaggerates them. Shadowgraph, the simpler cousin, skips the knife edge. It shows only the sharpest changes, as paired light and dark lines.</p>
-
 </section>
 
-<section id="team">
-  <h2>The Team</h2>
-  <figure>
-    <a href="img/team.webp"><img src="img/team.webp" width="1400" height="1050" loading="lazy" alt="The four team members standing in front of the Tennessee Tech seal"></a>
-    <figcaption>Left to right: John Goins, Raj Patel, Zachary Fisher, Allyson Holman. Faculty advisor: Dr. Udit Sharma.</figcaption>
-  </figure>
+<!-- ===================== 7 · TEST RIG ===================== -->
+<section class="section section--tint" id="rig" aria-labelledby="rig-title">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">06 · Test rig</span>
+      <h2 id="rig-title">From the compressor to the data file.</h2>
+      <p class="lead">Air from the lab's tanks flows through a hose, a ball valve and a short steel pipe into the nozzle, while sensors stream pressure and temperature to a laptop.</p>
+    </div>
+    <figure class="hotspot-figure reveal">
+      <div class="frame">
+        <a class="zoom" href="img/test-rig-1600.webp" data-title="The test rig"><span class="visually-hidden">Enlarge image: </span><img src="img/test-rig-1600.webp" srcset="img/test-rig-800.webp 800w, img/test-rig-1600.webp 1600w" sizes="(min-width: 1250px) 1200px, 92vw" width="1600" height="951" loading="lazy" decoding="async" alt="The assembled test rig on a purple-painted board with the team's names: a round mirror in a yellow printed mount, the black nozzle with a pressure transmitter on top, a steel pipe, a brass ball valve with a yellow lever and a black air hose. Below, on the cart shelf, the data acquisition chassis and a power supply."><span class="zoom-badge" aria-hidden="true"><svg><use href="#i-expand"/></svg></span></a>
+        <span class="hs" style="left:20.7%;top:33%" aria-hidden="true">1</span>
+        <span class="hs" style="left:23.6%;top:16%" aria-hidden="true">2</span>
+        <span class="hs" style="left:33%;top:26.7%" aria-hidden="true">3</span>
+        <span class="hs" style="left:50%;top:26.4%" aria-hidden="true">4</span>
+        <span class="hs" style="left:73.6%;top:20%" aria-hidden="true">5</span>
+        <span class="hs" style="left:90%;top:27%" aria-hidden="true">6</span>
+        <span class="hs" style="left:45%;top:76%" aria-hidden="true">7</span>
+        <span class="hs" style="left:61.4%;top:66%" aria-hidden="true">8</span>
+      </div>
+      <figcaption class="visually-hidden">Numbered parts of the test rig, listed below.</figcaption>
+      <ol class="hs-legend">
+        <li><span class="n" aria-hidden="true">1</span><span>Concave schlieren mirror in a 3D-printed mount</span></li>
+        <li><span class="n" aria-hidden="true">2</span><span>Pressure transmitter on the nozzle's wall tap</span></li>
+        <li><span class="n" aria-hidden="true">3</span><span>3D-printed PETG-CF nozzle</span></li>
+        <li><span class="n" aria-hidden="true">4</span><span>3/4 in stainless steel pipe</span></li>
+        <li><span class="n" aria-hidden="true">5</span><span>Brass ball valve (on/off)</span></li>
+        <li><span class="n" aria-hidden="true">6</span><span>3/4 in air hose to the TESLab tanks</span></li>
+        <li><span class="n" aria-hidden="true">7</span><span>NI cDAQ-9174 chassis with its input modules</span></li>
+        <li><span class="n" aria-hidden="true">8</span><span>DC power supply for the pressure transmitter</span></li>
+      </ol>
+    </figure>
+
+    <div class="sub-head reveal"><h3>The air supply</h3><p>The nozzle uses air about 9 times faster than any compressor we could find makes it, so every run lives on air stored in tanks.</p></div>
+    <article class="card compressor reveal">
+      <img src="img/teslab-1080.webp" srcset="img/teslab-700.webp 700w, img/teslab-1080.webp 1080w" sizes="(min-width: 900px) 40vw, 92vw" width="1080" height="1440" loading="lazy" decoding="async" alt="The TESLab compressed-air room: three tall gray receiver tanks behind our nozzle rig on sawhorses, a blue supply hose and a laptop on a cart.">
+      <div class="compressor-body">
+        <h3>Atlas Copco GA7VSD in the TESLab</h3>
+        <p>A 60-gallon, 175 psi shop compressor was our first choice, but it was not approved, and it could only have run the nozzle for about 10 seconds. Dr. Ethan Languri let us use his TESLab compressed-air system instead.</p>
+        <ul class="spec-list">
+          <li><span>Compressor</span><span>Rotary screw, 10 hp variable speed drive</span></li>
+          <li><span>Pressure range</span><span>80 to 175 psig (we ran 80 to 130 psig)</span></li>
+          <li><span>Output</span><span>About 43 cfm</span></li>
+          <li><span>Storage</span><span>50-gallon receiver plus three 100-gallon tanks</span></li>
+          <li><span>Air treatment</span><span>Built-in dryer and filter</span></li>
+          <li><span>Run time</span><span>About a minute of flow per fill (50 to 60 s)</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <div class="sub-head reveal"><h3>The signal path</h3><p>Two sensors, two input modules, one chassis and one LabVIEW program turn the flow into a text file.</p></div>
+    <ol class="signal reveal">
+      <li><span class="step-k">1 · Sensors</span><h4>Pressure and temperature</h4><p>Ashcroft G2 compound pressure transducer (−14.7 to +30 psig, 0 to 10 V) on a wall tap, plus Type T thermocouples.</p></li>
+      <li><span class="step-k">2 · Modules</span><h4>NI 9215 and NI 9210</h4><p>The 9215 (±10 V, 16-bit) reads pressure. The 9210 (24-bit) reads the thermocouples, with built-in cold-junction compensation.</p></li>
+      <li><span class="step-k">3 · Chassis</span><h4>NI cDAQ-9174</h4><p>Holds both modules and connects to the laptop over USB. The department lent it to us.</p></li>
+      <li><span class="step-k">4 · Software</span><h4>LabVIEW</h4><p>Pressure at 1,000 samples per second and temperature at about 7, saved as text files for every run.</p></li>
+    </ol>
+    <figure class="figure reveal" style="margin-top:28px">
+      <a class="zoom" href="img/instrumentation-1600.webp" data-title="Where each sensor sits"><span class="visually-hidden">Enlarge image: </span><img src="img/instrumentation-1600.webp" srcset="img/instrumentation-800.webp 800w, img/instrumentation-1600.webp 1600w" sizes="(min-width: 1250px) 1200px, 92vw" width="1600" height="820" loading="lazy" decoding="async" alt="Diagram of the instrumentation: compressed air enters the nozzle from the left; a pressure transducer on the wall tap near the exit connects to the NI 9215 module, and thermocouples for room air and the jet connect to the NI 9210 module."><span class="zoom-badge" aria-hidden="true"><svg><use href="#i-expand"/></svg></span></a>
+      <figcaption>Where each sensor sits on the nozzle and which module reads it.</figcaption>
+    </figure>
+    <details class="eng callout">
+      <summary>For engineers: sensor details</summary>
+      <ul>
+        <li><strong>Why a compound transducer?</strong> Inside the diverging section the static pressure falls below room pressure, so the sensor has to read vacuum as well as pressure.</li>
+        <li><strong>Voltage to pressure:</strong> P<sub>abs</sub> = 4.47·V − 14.7 + P<sub>baro</sub>, with P<sub>baro</sub> ≈ 14.26 psia in Cookeville (1,140 ft).</li>
+        <li><strong>Why the jet thermocouple reads about −4 °C:</strong> a probe in a Mach 2 jet reads the recovery temperature, not the static temperature (about −113 °C), because the air warms up as it slows down around the probe. Type T thermocouples are rated to −200 °C.</li>
+      </ul>
+      <div class="eng-grid">
+        <figure class="figure"><a class="zoom" href="img/transducer-1600.webp" data-title="Pressure transducer"><span class="visually-hidden">Enlarge image: </span><img src="img/transducer-1600.webp" srcset="img/transducer-800.webp 800w, img/transducer-1600.webp 1600w" sizes="(min-width: 900px) 45vw, 92vw" width="1600" height="820" loading="lazy" decoding="async" alt="Ashcroft G2 pressure transducer diagram with its parts labeled, and a straight-line graph of gauge pressure against output voltage at 4.47 psi per volt."><span class="zoom-badge" aria-hidden="true"><svg><use href="#i-expand"/></svg></span></a><figcaption>Pressure transducer: voltage to pressure is a straight line.</figcaption></figure>
+        <figure class="figure"><a class="zoom" href="img/thermocouple-1600.webp" data-title="Thermocouple temperatures"><span class="visually-hidden">Enlarge image: </span><img src="img/thermocouple-1600.webp" srcset="img/thermocouple-800.webp 800w, img/thermocouple-1600.webp 1600w" sizes="(min-width: 900px) 45vw, 92vw" width="1600" height="820" loading="lazy" decoding="async" alt="Type T thermocouple probe diagram and a temperature scale showing room stagnation at 15 °C, the probe's recovery reading near −4 °C, the throat static temperature near −33 °C and the exit static temperature near −113 °C."><span class="zoom-badge" aria-hidden="true"><svg><use href="#i-expand"/></svg></span></a><figcaption>Thermocouple: where the temperatures land.</figcaption></figure>
+      </div>
+      <figure class="figure" style="margin-top:20px"><a class="zoom" href="img/cad-exploded-1400.webp" data-title="CAD of our first air line"><span class="visually-hidden">Enlarge image: </span><img src="img/cad-exploded-1400.webp" width="1400" height="438" loading="lazy" decoding="async" alt="Exploded CAD view of the first air line: nozzle with pressure transmitter, pipe, filter-regulator, ball valve and blue hose."><span class="zoom-badge" aria-hidden="true"><svg><use href="#i-expand"/></svg></span></a><figcaption>CAD of our first air line, which still had the filter-regulator. We removed it after the first flow test (see the pressure losses below).</figcaption></figure>
+    </details>
+  </div>
+</section>
+
+<!-- ===================== 8 · PRESSURE LOSSES ===================== -->
+<section class="section" id="losses" aria-labelledby="losses-title">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">07 · Pressure losses</span>
+      <h2 id="losses-title">Where the pressure goes before the nozzle.</h2>
+      <p class="lead">The tank gauge is not what the nozzle feels. When the tanks read 130 psig, we estimate the nozzle receives about 113 psig, and most of the 17 psi drop happens in the 10 ft hose.</p>
+    </div>
+    <div class="loss-hero">
+      <div class="stat reveal"><span class="stat-num"><span data-count="113">113</span><small>psig</small></span><span class="stat-label">At the nozzle inlet</span><span class="stat-note">When the tanks read 130 psig (about 100 psig when they read 115).</span></div>
+      <div class="stat reveal" style="--d:60ms"><span class="stat-num"><span data-count="17">17</span><small>psi</small></span><span class="stat-label">Lost on the way</span><span class="stat-note">About 12% of the tank pressure at full flow. Likely range 14 to 27 psi.</span></div>
+      <div class="stat reveal" style="--d:120ms"><span class="stat-num"><span data-count="112">112</span><small>psig</small></span><span class="stat-label">Tank pressure for a perfect jet</span><span class="stat-note">That puts about 97 psig at the nozzle, the design point in Cookeville.</span></div>
+    </div>
+    <h3 class="reveal" style="margin-bottom:14px">Pressure lost in each part, tanks at 130 psig</h3>
+    <ul class="loss-bars reveal" aria-label="Pressure lost in each part, in psi">
+      <li><span>Air hose, 10 ft</span><span class="bar" aria-hidden="true"><span style="width:100%"></span></span><span class="val">14.1 psi</span></li>
+      <li><span>Steel pipe, 1 ft</span><span class="bar" aria-hidden="true"><span style="width:7%"></span></span><span class="val">1.0 psi</span></li>
+      <li><span>Nozzle inlet</span><span class="bar" aria-hidden="true"><span style="width:6.2%"></span></span><span class="val">0.9 psi</span></li>
+      <li><span>Couplings and adapter (3)</span><span class="bar" aria-hidden="true"><span style="width:3%"></span></span><span class="val">0.4 psi</span></li>
+      <li><span>Hose end fittings (2)</span><span class="bar" aria-hidden="true"><span style="width:2.8%"></span></span><span class="val">0.4 psi</span></li>
+      <li><span>Ball valve</span><span class="bar" aria-hidden="true"><span style="width:1.8%"></span></span><span class="val">0.3 psi</span></li>
+    </ul>
+    <div class="table-wrap table-sticky reveal">
+      <table>
+        <caption>Loss coefficients and pressure drops (10 ft hose, tanks at 130 psig, about 0.24 kg/s)</caption>
+        <thead><tr><th scope="col">Part, in flow order</th><th scope="col">Loss coefficient</th><th scope="col">Source</th><th scope="col" class="num">Air speed</th><th scope="col" class="num">Pressure lost</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Hose end fittings (2)</th><td>K = 0.04 each</td><td>Neutrium K table, coupling</td><td class="num">74–83 m/s</td><td class="num">0.4 psi</td></tr>
+          <tr><th scope="row">Air hose, 3/4 in ID, 10 ft</th><td>f = 0.017, fL/D = 2.8</td><td>Colebrook equation; rubber hose roughness 0.01 mm</td><td class="num">74 m/s (166 mph)</td><td class="num">14.1 psi</td></tr>
+          <tr><th scope="row">Brass hex adapter</th><td>K = 0.04</td><td>Neutrium K table, coupling</td><td class="num">68 m/s</td><td class="num">0.1 psi</td></tr>
+          <tr><th scope="row">Ball valve, 3/4 in brass</th><td>K = 0.075 full port; 0.33 standard port</td><td>Crane TP-410 (3f<sub>T</sub>); Hooper 2-K</td><td class="num">68 m/s</td><td class="num">0.3 psi (1.1 if standard port)</td></tr>
+          <tr><th scope="row">Couplings (2)</th><td>K = 0.04 each</td><td>Neutrium K table, coupling</td><td class="num">68 m/s</td><td class="num">0.3 psi</td></tr>
+          <tr><th scope="row">Stainless pipe, 3/4 in Sch 40, 1 ft</th><td>f = 0.019, fL/D = 0.27</td><td>Colebrook equation; stainless roughness 0.015 mm</td><td class="num">68 m/s</td><td class="num">1.0 psi</td></tr>
+          <tr><th scope="row">Nozzle inlet, round pipe to 20 × 12.7 mm channel</th><td>K = 0.13</td><td>Crane, sudden contraction, K = 0.5(1 − A₂/A₁)</td><td class="num">95 m/s (213 mph)</td><td class="num">0.9 psi</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">Total</th><td colspan="3">Nozzle inlet ≈ 113 psig (127 psia)</td><td class="num">17.0 psi</td></tr></tfoot>
+      </table>
+    </div>
+    <div class="split" style="margin-top:32px;align-items:start">
+      <div class="callout reveal">
+        <div class="callout-title"><svg aria-hidden="true"><use href="#i-info"/></svg>Why the regulator came off</div>
+        <p>On Oct 19, with 130 psig in the tanks, the gauge after our filter-regulator read only about 70 psig. At full flow the regulator alone was costing about 50 psi (an effective K of about 35, or a flow coefficient C<sub>v</sub> of about 3.4), because it was sized for pressure, not for about 400 SCFM of flow. Without it, the nozzle gets about 113 psig.</p>
+        <p style="margin:0">This is also why we "overcharge" the tanks to 115 or 130 psig: the extra pressure covers the losses and lets us see the under-expanded jet.</p>
+      </div>
+      <div class="reveal">
+        <h3 style="font-size:1.125rem;margin-bottom:8px">How we estimated it</h3>
+        <ul class="assumptions">
+          <li>The throat chokes, so the flow rate depends only on the pressure that reaches it. We guess the flow, add up the losses, recompute the flow and repeat until they agree.</li>
+          <li>Hose and pipe friction use adiabatic compressible (Fanno) flow with the Darcy friction factor from the Colebrook equation. Fittings lose K × ½ρV², using the local air density.</li>
+          <li>Air at 68 °F (20 °C), γ = 1.4, room pressure 14.26 psia. The throat is treated as ideal, which gives the highest flow and so the largest loss.</li>
+          <li>Not included: the lab's own valve, piping and 1 in quick-disconnect upstream of our hose, so the real loss is a little higher.</li>
+          <li>Hose roughness, valve port type and the bore of the hose fittings move the total between about 14 and 27 psi. A pressure tap at the nozzle inlet would measure it directly.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 9 · SCHLIEREN ===================== -->
+<section class="section section--tint" id="schlieren" aria-labelledby="schlieren-title">
+  <span class="wordmark" aria-hidden="true" data-text="SHOCK" style="left:-0.05em;bottom:0.02em"></span>
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">08 · Seeing the invisible</span>
+      <h2 id="schlieren-title">Air is invisible. A shock wave bends light.</h2>
+      <p class="lead">Schlieren imaging (from the German word for streaks) turns tiny bends in light into brightness, so changes in air density show up as light and dark lines.</p>
+    </div>
+    <div class="scrolly" id="scrolly">
+      <figure class="scrolly-figure">
+        <div class="schl-card">
+          <div class="diagram-scroll" data-label="Schlieren diagram, scrolls sideways on small screens">
+            <svg class="schl-svg" data-step="4" viewBox="0 0 760 450" role="img" aria-labelledby="sc-title sc-desc">
+              <title id="sc-title">Single-mirror schlieren setup</title>
+              <desc id="sc-desc">A point light source on the left shines at a concave mirror 1.8 meters away on the right. The mirror's curved face opens toward the light, so it reflects the light back to a sharp focus right beside the source. A razor-blade knife edge blocks half of that focus, and a phone camera sits just behind it. The nozzle hangs just in front of the mirror, pointing down and parallel to the mirror's face, so its jet runs across the mirror. An inset shows what the camera sees.</desc>
+              <defs>
+                <radialGradient id="glow"><stop offset="0" stop-color="#FFF6C2"/><stop offset="0.45" stop-color="#FFD100"/><stop offset="1" stop-color="#FFD100" stop-opacity="0"/></radialGradient>
+                <linearGradient id="mirrorFace" x1="0" x2="1"><stop offset="0" stop-color="#E9F1FB"/><stop offset="1" stop-color="#9FB3CC"/></linearGradient>
+                <clipPath id="viewClip"><circle cx="128" cy="92" r="50"/></clipPath>
+              </defs>
+              <g font-family="PT Sans, sans-serif" font-size="15" fill="#1A1A1A">
+                <!-- optical axis -->
+                <line x1="40" y1="230" x2="700" y2="230" stroke="#D8D0E6" stroke-dasharray="4 6"/>
+                <!-- mirror: concave face toward the light (left) -->
+                <path d="M684 70 Q724 230 684 390 L702 390 Q742 230 702 70 Z" fill="#6E6680"/>
+                <path d="M684 70 Q724 230 684 390" fill="none" stroke="url(#mirrorFace)" stroke-width="7"/>
+                <text class="t-main t-lg" x="740" y="414" text-anchor="end" font-weight="700">Concave mirror</text><text class="t-main t-sm" x="708" y="424" text-anchor="end" font-weight="700">Concave mirror</text>
+                <text class="t-sub" x="740" y="434" text-anchor="end" font-size="14" fill="#595959">focal length f = 900 mm</text>
+                <!-- light source -->
+                <circle cx="92" cy="212" r="20" fill="url(#glow)"/>
+                <circle cx="92" cy="212" r="5" fill="#B38F00"/>
+                <!-- step 1: outgoing cone -->
+                <g data-from="1">
+                  <path d="M92 212 L684 74 L704 230 L684 386 Z" fill="#FFD100" opacity="0.16"/>
+                  <path d="M92 212 L684 74 M92 212 L684 386" stroke="#C9A200" stroke-width="1.6" stroke-dasharray="7 5" fill="none"/>
+                  <text class="t-main t-lg" x="40" y="186" font-weight="700">Point light source</text><text class="t-main t-sm" x="30" y="180" font-weight="700">Light source</text>
+                </g>
+                <!-- step 2: returning cone to focus beside the source -->
+                <g data-from="2">
+                  <path d="M684 74 L92 248 L684 386 Z" fill="#FFD100" opacity="0.22"/>
+                  <path d="M684 74 L92 248 M684 386 L92 248" stroke="#B38F00" stroke-width="2" fill="none"/>
+                  <circle cx="92" cy="248" r="4" fill="#7A5F00"/>
+                  <rect x="30" y="238" width="30" height="22" rx="4" fill="#2A1747"/>
+                  <circle cx="60" cy="249" r="5" fill="#2A1747"/>
+                  <text class="t-main t-lg" x="22" y="290" font-weight="700">Camera</text><text class="t-main t-sm" x="22" y="340" font-weight="700">Camera</text>
+                  <text class="t-sub" x="22" y="308" font-size="14" fill="#595959">at the focus</text>
+                  <g stroke="#4B2E83" stroke-width="1.5" fill="none"><path d="M92 352 V372 M704 352 V372 M92 362 H704"/></g>
+                  <path d="M100 357 L92 362 L100 367 M696 357 L704 362 L696 367" stroke="#4B2E83" stroke-width="1.5" fill="none"/>
+                  <rect x="250" y="356" width="296" height="18" fill="#fff"/>
+                  <text class="t-lg" x="398" y="367" text-anchor="middle" font-weight="700" fill="#4B2E83">2f ≈ 1.8 m (center of curvature)</text><text class="t-main t-sm" x="398" y="371" text-anchor="middle" font-weight="700" fill="#4B2E83">2f ≈ 1.8 m</text>
+                </g>
+                <!-- step 3: knife edge -->
+                <g data-from="3">
+                  <path d="M86 249 L98 249 L104 300 L80 300 Z" fill="#4A4A4A"/>
+                  <path d="M86 249 L98 249" stroke="#111" stroke-width="2"/>
+                  <text class="t-main t-lg" x="112" y="300" font-weight="700">Knife edge</text><text class="t-main t-sm" x="118" y="340" font-weight="700">+ knife edge</text>
+                  <text class="t-sub" x="112" y="318" font-size="14" fill="#595959">blocks half the focus</text>
+                </g>
+                <!-- step 4: nozzle parallel to the mirror, pointing down; jet runs across the mirror face -->
+                <g data-from="4">
+                  <path d="M640 40 V70" stroke="#3B82C4" stroke-width="6"/>
+                  <path d="M630 70 H650 L646 88 L644 100 L648 118 H632 L636 100 L634 88 Z" fill="#2A1747"/>
+                  <path d="M634 118 H646 L652 330 H628 Z" fill="#B9A6DA" opacity="0.55"/>
+                  <path d="M634 120 L646 150 L634 180 L646 210 L634 240 L646 270 L634 300 L646 328 M646 120 L634 150 L646 180 L634 210 L646 240 L634 270 L646 300 L634 328" stroke="#4B2E83" stroke-width="1.6" fill="none"/>
+                  <text class="t-main" x="618" y="40" text-anchor="end" font-weight="700">Nozzle</text>
+                  <text class="t-sub" x="618" y="58" text-anchor="end" font-size="14" fill="#595959">points down, parallel</text>
+                  <text class="t-sub" x="618" y="74" text-anchor="end" font-size="14" fill="#595959">to the mirror face</text>
+                  <path d="M637 236 L96 246" stroke="#C0392B" stroke-width="1.8" stroke-dasharray="5 4" fill="none"/>
+                  <path d="M637 196 L96 236" stroke="#1E7B46" stroke-width="1.8" stroke-dasharray="5 4" fill="none"/>
+                  <text class="t-lg" x="300" y="214" font-size="14" fill="#1E7B46" font-weight="700" stroke="#FFEFA7" stroke-width="5" stroke-linejoin="round" paint-order="stroke">ray bent away from the blade: bright</text><text class="t-main t-sm" x="380" y="200" fill="#1E7B46" font-weight="700">bright</text>
+                  <text class="t-lg" x="300" y="272" font-size="14" fill="#B03A2E" font-weight="700" stroke="#FFEFA7" stroke-width="5" stroke-linejoin="round" paint-order="stroke">ray bent into the blade: dark</text><text class="t-main t-sm" x="380" y="282" fill="#B03A2E" font-weight="700">dark</text>
+                </g>
+                <!-- camera view inset -->
+                <g>
+                  <text class="t-lg" x="128" y="28" text-anchor="middle" font-weight="700" font-size="14" fill="#4B2E83">What the camera sees</text><text class="t-main t-sm" x="196" y="82" font-weight="700" fill="#4B2E83">What the</text><text class="t-main t-sm" x="196" y="114" font-weight="700" fill="#4B2E83">camera sees</text>
+                  <circle cx="128" cy="92" r="52" fill="#fff" stroke="#4B2E83" stroke-width="2"/>
+                  <g data-view="1" clip-path="url(#viewClip)"><circle cx="128" cy="92" r="50" fill="#2E2A3A"/><circle cx="128" cy="92" r="9" fill="url(#glow)"/></g>
+                  <g data-view="2" clip-path="url(#viewClip)"><circle cx="128" cy="92" r="50" fill="#F7F3FF"/></g>
+                  <g data-view="3" clip-path="url(#viewClip)"><circle cx="128" cy="92" r="50" fill="#8E8A99"/></g>
+                  <g data-view="4" clip-path="url(#viewClip)"><circle cx="128" cy="92" r="50" fill="#8E8A99"/><rect x="117" y="38" width="22" height="22" fill="#111"/><path d="M119 60 H137 L141 146 H115 Z" fill="#A29EAB"/><path d="M120 66 L136 80 L120 94 L136 108 L120 122 L136 136" stroke="#3A3645" stroke-width="3" fill="none"/><path d="M136 66 L120 80 L136 94 L120 108 L136 122 L120 136" stroke="#D9D6DE" stroke-width="3" fill="none"/></g>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <div class="schl-controls">
+            <button class="icon-btn" type="button" data-schl="prev" aria-label="Previous step"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+            <div class="schl-dots" role="group" aria-label="Choose a step">
+              <button type="button" data-goto="1" aria-pressed="false">1</button><button type="button" data-goto="2" aria-pressed="false">2</button><button type="button" data-goto="3" aria-pressed="false">3</button><button type="button" data-goto="4" aria-pressed="true">4</button>
+            </div>
+            <button class="icon-btn" type="button" data-schl="next" aria-label="Next step"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+          </div>
+          <p class="visually-hidden" aria-live="polite" id="schl-live"></p>
+        </div>
+      </figure>
+      <ol class="steps">
+        <li class="step" data-step="1"><div class="step-inner"><h3><span class="num-badge">1</span>A tiny light</h3><p>A small, bright point of light shines at a concave mirror, the same shape as a telescope mirror.</p></div></li>
+        <li class="step" data-step="2"><div class="step-inner"><h3><span class="num-badge">2</span>The mirror focuses it back</h3><p>Our mirror has a 900 mm focal length. With the light 1.8 m away (twice the focal length, the mirror's center of curvature), the reflected light returns to a sharp focus right beside the source. A camera there sees the whole mirror lit evenly.</p></div></li>
+        <li class="step" data-step="3"><div class="step-inner"><h3><span class="num-badge">3</span>Block half the light</h3><p>A razor-blade knife edge slides into the focus and blocks about half of it. The mirror dims evenly to gray, and now any ray that moves even a fraction of a millimeter at the focus changes brightness.</p></div></li>
+        <li class="step" data-step="4"><div class="step-inner"><h3><span class="num-badge">4</span>Turn on the flow</h3><p>The nozzle sits just in front of the mirror, parallel to its face and pointing down, so the jet runs across the mirror and the light passes through it twice. Shocks bend the rays slightly: rays pushed into the blade are blocked and turn dark, and rays pushed away get through and turn bright.</p></div></li>
+      </ol>
+    </div>
+    <p class="reveal" style="margin-top:24px">The bends are tiny, a few thousandths of a degree, so the drawing exaggerates them. To see how sensitive this is, watch the <a href="#v-HAND">hand-heat clip</a> in the video gallery: warm air rising off a hand is enough to show up.</p>
+
+    <div class="sub-head reveal"><h3>How we got there</h3></div>
+    <div class="grid grid-2 howwegot">
+      <article class="card reveal">
+        <div class="pair">
+          <img src="img/ztype-cad-702.webp" width="702" height="631" loading="lazy" decoding="async" alt="CAD render of the Z-type schlieren rail with two mirror mounts, a light-source mount and a camera clamp on parallel rods.">
+          <img src="img/ztype-photo-1200.webp" width="1200" height="900" loading="lazy" decoding="async" alt="The printed yellow Z-type rail on a lab table with two round mirrors, a flashlight and a phone.">
+        </div>
+        <span class="chip">First try</span>
+        <h3 style="margin-top:8px">A two-mirror Z-type system</h3>
+        <p>Two mirrors, a flashlight and a phone camera on a 3D-printed rail. The two mirrors and the knife edge all had to line up at once, which proved too hard to keep aligned.</p>
+      </article>
+      <article class="card reveal" style="--d:60ms">
+        <a class="zoom" href="img/schlieren-layout-1300.webp" data-title="Single-mirror schlieren layout"><span class="visually-hidden">Enlarge image: </span><img src="img/schlieren-layout-1300.webp" width="1300" height="929" loading="lazy" decoding="async" style="aspect-ratio:1300 / 929;object-fit:contain;margin-bottom:16px;background:#fff" alt="Top-view layout of the single-mirror schlieren rig: flashlight and camera 1.8 m from the concave mirror, the nozzle in front of the mirror, and sensor lines running to the DAQ and laptop on a cart."><span class="zoom-badge" aria-hidden="true"><svg><use href="#i-expand"/></svg></span></a>
+        <span class="chip chip--gold">What worked</span>
+        <h3 style="margin-top:8px">One concave mirror</h3>
+        <p>With the light source, knife edge and camera all at the mirror's center of curvature, there are far fewer parts to align. It was much easier to set up.</p>
+      </article>
+    </div>
+    <div class="table-wrap table-sticky reveal" style="margin-top:28px">
+      <table>
+        <caption>Troubleshooting the optics</caption>
+        <thead><tr><th scope="col">Problem</th><th scope="col">Cause</th><th scope="col">Fix</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Z-type would not stay aligned</th><td>Two mirrors and a knife edge had to line up at once</td><td>Switched to the single-mirror layout</td></tr>
+          <tr><th scope="row">First image was a shadowgraph (outlines only)</th><td>The knife edge missed the focus</td><td>Slide the blade into the focus</td></tr>
+          <tr><th scope="row">Background flicker in the videos</th><td>The table extension shook, and the cart could "fly away"</td><td>Build the optics on one rigid surface: a built-in table or a properly weighted cart</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 10 · TESTING ===================== -->
+<section class="section" id="testing" aria-labelledby="testing-title">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">09 · Testing</span>
+      <h2 id="testing-title">Five test days in the TESLab.</h2>
+      <p class="lead">Each session fixed one problem and showed us something new.</p>
+    </div>
+    <div class="split split--wide-left" style="align-items:start">
+      <ol class="sessions">
+        <li class="session reveal"><time datetime="2026-10-19">Oct 19<small>Session 1</small></time><div><h3>Leak and flow check, 80 to 130 psig</h3><p>With 130 psig in the tanks the regulator passed only about 70 psig, so we took it off. Strong thrust and a cold exit.</p></div></li>
+        <li class="session reveal"><time datetime="2026-10-21">Oct 21<small>Session 2</small></time><div><h3>First schlieren</h3><p>The Z-type would not align, so we switched to one mirror and saw oblique shocks at the exit. We shared the compressor with a Senior Design 1 team, and our makeshift table shook.</p></div></li>
+        <li class="session reveal"><time datetime="2026-11-02">Nov 2<small>Session 3</small></time><div><h3>Schlieren with the pressure transmitter installed</h3><p>A steady shock-diamond pattern on video.</p></div></li>
+        <li class="session reveal"><time datetime="2026-11-11">Nov 11<small>Session 4</small></time><div><h3>First DAQ pressure runs</h3><p>Two blowdown runs. Peak exit pressure about 18.7 and 17.8 psia.</p></div></li>
+        <li class="session reveal"><time datetime="2026-11-19">Nov 19<small>Session 5</small></time><div><h3>Repeat run with Dr. Sharma</h3><p>Peak about 19 psia, with the same blowdown trend.</p></div></li>
+      </ol>
+      <figure class="figure reveal">
+        <a class="zoom" href="img/first-schlieren-800.webp" data-title="Our first schlieren image"><span class="visually-hidden">Enlarge image: </span><img src="img/first-schlieren-800.webp" width="800" height="695" loading="lazy" decoding="async" alt="Our first successful schlieren image: the nozzle's dark silhouette on a gray mirror, with a row of light and dark cells in the jet to its right."><span class="zoom-badge" aria-hidden="true"><svg><use href="#i-expand"/></svg></span></a>
+        <figcaption><strong>Oct 21: our first successful schlieren image.</strong> The row of light and dark cells to the right of the nozzle is the start of the shock-diamond pattern.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 11 · RESULTS ===================== -->
+<section class="section section--tint" id="results" aria-labelledby="results-title">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">10 · Results</span>
+      <h2 id="results-title">We saw the shock waves.</h2>
+      <p class="lead">Every run showed shock diamonds in the jet, and they only form when the air leaving the nozzle is supersonic.</p>
+    </div>
+    <figure class="compare reveal" id="compare" style="--reveal:100%">
+      <div class="compare-frame">
+        <img src="img/schlieren-result-1400.webp" srcset="img/schlieren-result-800.webp 800w, img/schlieren-result-1400.webp 1400w, img/schlieren-result-2200.webp 2200w" sizes="(min-width: 1250px) 1200px, 92vw" width="1400" height="651" loading="lazy" decoding="async" alt="Schlieren photo of the jet with labels: the nozzle exit at left, shock diamonds made of oblique shocks and expansion waves in the middle, the jet boundary at upper right, and the flow direction to the right.">
+        <div class="compare-labels" aria-hidden="true">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%" style="position:absolute;inset:0">
+            <g fill="none" stroke-linecap="round">
+              <g stroke="#2A1747" stroke-width="6" vector-effect="non-scaling-stroke"><path d="M13.7 15.5 L23.6 47.5" vector-effect="non-scaling-stroke"/><path d="M50.5 24 L38 45.5" vector-effect="non-scaling-stroke"/><path d="M57.5 25.5 L62 45.5" vector-effect="non-scaling-stroke"/><path d="M89 15.5 L88.7 30.5" vector-effect="non-scaling-stroke"/><path d="M80 93 L97 93" vector-effect="non-scaling-stroke"/></g>
+              <g stroke="#FFD100" stroke-width="3" vector-effect="non-scaling-stroke"><path d="M13.7 15.5 L23.6 47.5" vector-effect="non-scaling-stroke"/><path d="M50.5 24 L38 45.5" vector-effect="non-scaling-stroke"/><path d="M57.5 25.5 L62 45.5" vector-effect="non-scaling-stroke"/><path d="M89 15.5 L88.7 30.5" vector-effect="non-scaling-stroke"/><path d="M80 93 L97 93" vector-effect="non-scaling-stroke"/></g>
+            </g>
+          </svg>
+          <span class="lbl" style="left:4%;top:5%">Nozzle exit</span>
+          <span class="lbl" style="left:38%;top:5%">Shock diamonds<br>(oblique shocks + expansion waves)</span>
+          <span class="lbl" style="left:80%;top:5%">Jet boundary</span>
+          <span class="lbl" style="left:69%;top:87%">Flow →</span>
+        </div>
+        <div class="compare-handle" aria-hidden="true"></div>
+      </div>
+      <div class="compare-range">
+        <label for="compare-range">Labels</label>
+        <input id="compare-range" type="range" min="0" max="100" value="100" step="1" aria-valuetext="Labels fully shown">
+        <button class="btn btn--outline btn--small" type="button" id="compare-toggle">Hide labels</button>
+      </div>
+      <figcaption>The repeating bright and dark cells are shock diamonds: oblique shocks and expansion waves bouncing between the edges of the jet. They only form when the flow leaving the nozzle is supersonic, so no normal shock formed inside the printed nozzle, and its 3D-printed layer lines were smooth enough.</figcaption>
+    </figure>
+
+    <div class="chart-card reveal" id="pressure-chart">
+      <div class="chart-head">
+        <div>
+          <h3>Exit pressure during three blowdown runs</h3>
+          <p>Measured at the nozzle's wall tap, 1,000 samples per second, shown as 0.1 s averages. The dashed line is room pressure, 14.3 psia.</p>
+        </div>
+        <div class="run-toggles" id="run-toggles" hidden></div>
+      </div>
+      <div class="chart-host" id="chart-host">
+        <figure class="figure chart-fallback" id="chart-fallback">
+          <a class="zoom" href="img/pressure-theory-1600.webp" data-title="Measured runs and blowdown theory"><span class="visually-hidden">Enlarge image: </span><img src="img/pressure-theory-1600.webp" srcset="img/pressure-theory-800.webp 800w, img/pressure-theory-1600.webp 1600w" sizes="(min-width: 1250px) 1150px, 90vw" width="1600" height="582" loading="lazy" decoding="async" alt="Graph of exit pressure against time for three runs. Each starts near 18 to 19 psia, falls steadily, crosses room pressure (14.3 psia) between about 22 and 36 seconds, and ends near 11 to 12 psia after about a minute. A shaded theory band for 650 to 770 gallons of tank volume runs through the measured lines."><span class="zoom-badge" aria-hidden="true"><svg><use href="#i-expand"/></svg></span></a>
+          <figcaption>Our measured runs against the blowdown theory band (650 to 770 gallons of tank volume).</figcaption>
+        </figure>
+      </div>
+      <p class="visually-hidden" aria-live="polite" id="chart-live"></p>
+      <details class="eng">
+        <summary>Show the runs as a table</summary>
+        <div class="table-wrap" style="margin-top:12px">
+          <table>
+            <caption>Exit pressure runs, 0.1 s averages</caption>
+            <thead><tr><th scope="col">Run</th><th scope="col" class="num">Highest pressure</th><th scope="col" class="num">Falls below room pressure at</th><th scope="col" class="num">Pressure at the end</th><th scope="col" class="num">Length of the trace</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Nov 11, run 1</th><td class="num">18.7 psia</td><td class="num">29.8 s</td><td class="num">11.5 psia</td><td class="num">56.6 s</td></tr>
+              <tr><th scope="row">Nov 11, run 2</th><td class="num">17.6 psia</td><td class="num">22.0 s</td><td class="num">11.2 psia</td><td class="num">54.6 s</td></tr>
+              <tr><th scope="row">Nov 19, run 1</th><td class="num">19.1 psia</td><td class="num">35.7 s</td><td class="num">12.1 psia</td><td class="num">59.9 s</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="source" style="margin-top:12px">Values are 0.1 s averages of the 1,000 samples per second, so single samples run up to 0.2 psi higher (the highest single sample in Nov 11 run 2 is 17.8 psia). Time zero is when the pressure first rose 1 psi above room pressure, and each trace ends just before the valve closed. A second file from Nov 19 never rose above room pressure, so it is not shown. <a href="data/exit-pressure-runs.csv" download>Download all three runs (CSV, 13 KB)</a></p>
+      </details>
+      <details class="eng" id="theory-details" hidden>
+        <summary>Compare with our blowdown theory</summary>
+        <figure class="figure" style="margin-top:12px">
+          <a class="zoom" href="img/pressure-theory-1600.webp" data-title="Measured runs and blowdown theory"><span class="visually-hidden">Enlarge image: </span><img src="img/pressure-theory-1600.webp" srcset="img/pressure-theory-800.webp 800w, img/pressure-theory-1600.webp 1600w" sizes="(min-width: 1250px) 1150px, 90vw" width="1600" height="582" loading="lazy" decoding="async" alt="The same three runs plotted with the team's blowdown theory band for 650 to 770 gallons of tank volume."><span class="zoom-badge" aria-hidden="true"><svg><use href="#i-expand"/></svg></span></a>
+          <figcaption>The theory band assumes adiabatic tanks with our measured tank volume range.</figcaption>
+        </figure>
+      </details>
+    </div>
+
+    <div class="stats" style="margin-top:28px">
+      <div class="stat reveal"><span class="stat-num"><span data-count="18.7">18.7</span><small>psia</small></span><span class="stat-label">Peak exit pressure</span><span class="stat-note">17.8 psia in the second Nov 11 run, about 19 psia on Nov 19.</span></div>
+      <div class="stat reveal" style="--d:60ms"><span class="stat-num">55–60<small>s</small></span><span class="stat-label">Usable flow per blowdown</span><span class="stat-note">From one fill of the tanks.</span></div>
+      <div class="stat reveal" style="--d:120ms"><span class="stat-num"><span data-count="3">3</span><small>regimes</small></span><span class="stat-label">In every run</span><span class="stat-note">The pressure crosses 14.3 psia, so the jet sweeps from under-expanded to perfectly expanded to over-expanded.</span></div>
+    </div>
+
+    <div class="sub-head reveal"><h3>Did we meet our goals?</h3></div>
+    <ul class="checklist">
+      <li class="reveal"><span class="tick"><svg aria-hidden="true"><use href="#i-check"/></svg></span><div><strong>Supersonic Mach 2 flow at the exit</strong><span class="d">Shock diamonds in every run, and no normal shock inside the nozzle.</span></div></li>
+      <li class="reveal"><span class="tick"><svg aria-hidden="true"><use href="#i-check"/></svg></span><div><strong>Pressure and temperature captured</strong><span class="d">Three-channel LabVIEW DAQ, pressure at 1,000 samples per second.</span></div></li>
+      <li class="reveal"><span class="tick"><svg aria-hidden="true"><use href="#i-check"/></svg></span><div><strong>Shock waves made visible</strong><span class="d">All three expansion regimes on video.</span></div></li>
+      <li class="reveal"><span class="tick"><svg aria-hidden="true"><use href="#i-check"/></svg></span><div><strong>Safe at lab pressure</strong><span class="d">Tested up to 130 psig.</span></div></li>
+      <li class="reveal"><span class="tick"><svg aria-hidden="true"><use href="#i-check"/></svg></span><div><strong>Low cost</strong><span class="d">$1,044.78 spent, less than half the lowest proposed budget, and about $576 in parts to build it again.</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== 12 · VIDEOS ===================== -->
+<section class="section" id="videos" aria-labelledby="videos-title">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">11 · Videos</span>
+      <h2 id="videos-title">Watch the flow.</h2>
+      <p class="lead">Nine original, unedited clips from our test days. Nothing plays on its own; tap a clip to start it.</p>
+    </div>
+    <aside class="warning" aria-labelledby="flash-title">
+      <svg aria-hidden="true"><use href="#i-warn"/></svg>
+      <div>
+        <h3 id="flash-title">Photosensitivity warning: flashing lights</h3>
+        <p>These are the original, unedited videos. Vibration of the rig makes the light in them flicker and flash, sometimes several times a second, which may affect people with photosensitive epilepsy. Videos only play when you start them, and you can stop them at any time.</p>
+      </div>
+    </aside>
+    <p class="gallery-hint">Swipe sideways to see all nine clips.</p>
+    <ul class="gallery">
+      <li id="v-IMG_2485" class="feature">
+        <article class="vcard">
+          <a class="vthumb" href="video/IMG_2485.mp4" data-video="IMG_2485" data-poster="video/IMG_2485.webp" data-w="406" data-h="406"><img src="video/IMG_2485.webp" width="406" height="406" loading="lazy" decoding="async" alt=""><span class="play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="len" aria-hidden="true">0:10</span><span class="visually-hidden">Play video: Shock diamonds, close-up, 10 seconds</span></a>
+          <div class="vbody">
+            <h3>Shock diamonds, close-up</h3>
+            <ul><li>The nozzle is at the left and the air flows to the right.</li><li>The chain of bright and dark cells along the jet is the shock-diamond pattern: oblique shocks and expansion waves bouncing between the edges of the jet.</li><li>These cells only form when the air leaving the nozzle is supersonic.</li><li>The picture dims and brightens at times because the table vibrated. Near the end the valve closes and the pattern fades.</li></ul>
+            <p class="vnotes"><strong>Engineer's notes:</strong> Oct 21, 2026 · iPhone 14, 60 fps · our clearest view</p>
+          </div>
+        </article>
+      </li>
+      <li id="v-NOV2A">
+        <article class="vcard">
+          <a class="vthumb" href="video/NOV2A.mp4" data-video="NOV2A" data-poster="video/NOV2A.webp" data-w="960" data-h="540"><img src="video/NOV2A.webp" width="960" height="540" loading="lazy" decoding="async" alt=""><span class="play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="len" aria-hidden="true">0:31</span><span class="visually-hidden">Play video: Shock cells with the pressure transmitter installed, 31 seconds</span></a>
+          <div class="vbody">
+            <h3>Shock cells with the pressure transmitter installed</h3>
+            <ul><li>A wide view of the mirror in a dark room. The nozzle and the transmitter cable are at the top left.</li><li>The bright, slanted cells along the jet are the shock-diamond pattern.</li><li>The pattern holds steady for the whole run, until the flow stops.</li></ul>
+            <p class="vnotes"><strong>Engineer's notes:</strong> Nov 2, 2026 · iPhone 15 Pro Max, 24 fps · pressure transmitter on the wall tap</p>
+          </div>
+        </article>
+      </li>
+      <li id="v-KNIFE">
+        <article class="vcard">
+          <a class="vthumb" href="video/KNIFE.mp4" data-video="KNIFE" data-poster="video/KNIFE.webp" data-w="568" data-h="320"><img src="video/KNIFE.webp" width="568" height="320" loading="lazy" decoding="async" alt=""><span class="play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="len" aria-hidden="true">0:39</span><span class="visually-hidden">Play video: Knife-edge schlieren, 39 seconds</span></a>
+          <div class="vbody">
+            <h3>Knife-edge schlieren</h3>
+            <ul><li>The nozzle is on the right and the jet flows to the left.</li><li>Glare washes out the view at first.</li><li>Once the flow starts, a row of shock cells forms along the jet and stays.</li></ul>
+            <p class="vnotes"><strong>Engineer's notes:</strong> Razor-blade knife edge at the focus · shared phone copy, 568 × 320</p>
+          </div>
+        </article>
+      </li>
+      <li id="v-HAND">
+        <article class="vcard">
+          <a class="vthumb" href="video/HAND.mp4" data-video="HAND" data-poster="video/HAND.webp" data-w="568" data-h="320"><img src="video/HAND.webp" width="568" height="320" loading="lazy" decoding="async" alt=""><span class="play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="len" aria-hidden="true">0:12</span><span class="visually-hidden">Play video: Heat from a hand (no compressed air), 12 seconds</span></a>
+          <div class="vbody">
+            <h3>Heat from a hand (no compressed air)</h3>
+            <ul><li>No air is flowing. A hand is held in front of the mirror.</li><li>The wavy shapes are warm air rising off the skin, which is a little less dense than the room air.</li><li>This is natural (free) convection, and it shows how sensitive the optics are.</li></ul>
+            <p class="vnotes"><strong>Engineer's notes:</strong> Sensitivity check, no compressed air · shared phone copy, 568 × 320</p>
+          </div>
+        </article>
+      </li>
+      <li id="v-IMG_2482">
+        <article class="vcard">
+          <a class="vthumb" href="video/IMG_2482.mp4" data-video="IMG_2482" data-poster="video/IMG_2482.webp" data-w="960" data-h="540"><img src="video/IMG_2482.webp" width="960" height="540" loading="lazy" decoding="async" alt=""><span class="play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="len" aria-hidden="true">1:54</span><span class="visually-hidden">Play video: Full test run, 1 minute 54 seconds</span></a>
+          <div class="vbody">
+            <h3>Full test run</h3>
+            <ul><li>Filmed from farther back. The mirror is the bright circle.</li><li>The view is steady until the air starts, then shock diamonds appear in the jet.</li><li>The background brightens and dims because the running jet shook the table.</li><li>Later in the run the background darkens and the diamonds stand out.</li></ul>
+            <p class="vnotes"><strong>Engineer's notes:</strong> Oct 21, 2026 · iPhone 14, recorded at 60 fps (web copy 30 fps)</p>
+          </div>
+        </article>
+      </li>
+      <li id="v-NOV2B">
+        <article class="vcard">
+          <a class="vthumb" href="video/NOV2B.mp4" data-video="NOV2B" data-poster="video/NOV2B.webp" data-w="960" data-h="540"><img src="video/NOV2B.webp" width="960" height="540" loading="lazy" decoding="async" alt=""><span class="play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="len" aria-hidden="true">0:27</span><span class="visually-hidden">Play video: Shock cells against a darker background, 27 seconds</span></a>
+          <div class="vbody">
+            <h3>Shock cells against a darker background</h3>
+            <ul><li>The same setup as the first Nov 2 clip, in a second run.</li><li>Partway through, the background darkens.</li><li>The bright shock cells stand out more and more until the flow stops.</li></ul>
+            <p class="vnotes"><strong>Engineer's notes:</strong> Nov 2, 2026 · iPhone 15 Pro Max, 24 fps · pressure transmitter on the wall tap</p>
+          </div>
+        </article>
+      </li>
+      <li id="v-IMG_2487">
+        <article class="vcard">
+          <a class="vthumb" href="video/IMG_2487.mp4" data-video="IMG_2487" data-poster="video/IMG_2487.webp" data-w="720" data-h="720"><img src="video/IMG_2487.webp" width="720" height="720" loading="lazy" decoding="async" alt=""><span class="play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="len" aria-hidden="true">3:08</span><span class="visually-hidden">Play video: Long run, shock cells holding steady, 3 minutes 8 seconds</span></a>
+          <div class="vbody">
+            <h3>Long run, shock cells holding steady</h3>
+            <ul><li>A longer run from a different camera position.</li><li>The shock cells stay in place while the background flickers.</li><li>So the flicker comes from the rig vibrating, not from the flow itself.</li></ul>
+            <p class="vnotes"><strong>Engineer's notes:</strong> Oct 21, 2026 · iPhone 14, 30 fps</p>
+          </div>
+        </article>
+      </li>
+      <li id="v-IMG_2481">
+        <article class="vcard">
+          <a class="vthumb" href="video/IMG_2481.mp4" data-video="IMG_2481" data-poster="video/IMG_2481.webp" data-w="522" data-h="522"><img src="video/IMG_2481.webp" width="522" height="522" loading="lazy" decoding="async" alt=""><span class="play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="len" aria-hidden="true">0:06</span><span class="visually-hidden">Play video: First schlieren test, 6 seconds</span></a>
+          <div class="vbody">
+            <h3>First schlieren test</h3>
+            <ul><li>An early alignment test. The mirror is empty at first.</li><li>The nozzle moves into view.</li><li>Its jet shows up as a bright streak across the mirror.</li></ul>
+            <p class="vnotes"><strong>Engineer's notes:</strong> Oct 21, 2026 · iPhone 14, 60 fps</p>
+          </div>
+        </article>
+      </li>
+      <li id="v-IMG_2488">
+        <article class="vcard">
+          <a class="vthumb" href="video/IMG_2488.mp4" data-video="IMG_2488" data-poster="video/IMG_2488.webp" data-w="960" data-h="540"><img src="video/IMG_2488.webp" width="960" height="540" loading="lazy" decoding="async" alt=""><span class="play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="len" aria-hidden="true">3:58</span><span class="visually-hidden">Play video: Tuning the optics, 3 minutes 58 seconds</span></a>
+          <div class="vbody">
+            <h3>Tuning the optics</h3>
+            <ul><li>Filmed while the light source and camera were being adjusted, so brightness and focus change throughout.</li><li>The jet and its shock cells are clearest around 1:40.</li><li>Toward the end the knife edge blocks most of the light.</li></ul>
+            <p class="vnotes"><strong>Engineer's notes:</strong> Oct 21, 2026 · iPhone 14, recorded at 60 fps (web copy 540p, 30 fps)</p>
+          </div>
+        </article>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== 13 · LESSONS ===================== -->
+<section class="section section--dark on-dark" id="lessons" aria-labelledby="lessons-title">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">12 · Lessons</span>
+      <h2 id="lessons-title">What went wrong, and what we learned.</h2>
+      <p class="lead">Most of our problems were about air, space and vibration, not the nozzle itself.</p>
+    </div>
+    <ul class="grid grid-3" style="list-style:none;padding:0;margin:0">
+      <li class="card lesson-card reveal"><h3>Compressor</h3><div class="pf"><div><span class="k">Problem</span>We needed at least 115 psia and at least 60 gallons of storage.</div><div><span class="k fix">Fix</span>Dr. Languri approved the TESLab Atlas Copco GA7VSD on Oct 19.</div></div></li>
+      <li class="card lesson-card reveal" style="--d:60ms"><h3>Data acquisition</h3><div class="pf"><div><span class="k">Problem</span>The small NI USB-6001 could not do the job, and we had no DAQ of our own.</div><div><span class="k fix">Fix</span>The department lent us a cDAQ-9174 with NI 9215 and NI 9210 modules.</div></div></li>
+      <li class="card lesson-card reveal" style="--d:120ms"><h3>Regulator</h3><div class="pf"><div><span class="k">Problem</span>130 psig in, about 70 psig out at full flow.</div><div><span class="k fix">Fix</span>Removed it; the variable speed drive sets the pressure instead.</div></div></li>
+      <li class="card lesson-card reveal"><h3>Fittings</h3><div class="pf"><div><span class="k">Problem</span>The lab's quick disconnects are 1 in; our line is 3/4 in.</div><div><span class="k fix">Fix</span>Adapted the connection with Dr. Languri's approval.</div></div></li>
+      <li class="card lesson-card reveal" style="--d:60ms"><h3>Optics</h3><div class="pf"><div><span class="k">Problem</span>The two-mirror Z-type system would not stay aligned.</div><div><span class="k fix">Fix</span>Changed to one mirror, which was much easier to align. Next time, use a mirror with a smaller radius of curvature than our 1.8 m one for better visuals.</div></div></li>
+      <li class="card lesson-card reveal" style="--d:120ms"><h3>Vibration</h3><div class="pf"><div><span class="k">Problem</span>The table extension shook, and the cart would "fly away" when the jet started.</div><div><span class="k fix">Fix</span>Use a built-in table or a cart with enough weight on it.</div></div></li>
+    </ul>
+    <ol class="big-lessons">
+      <li class="reveal"><span class="n" aria-hidden="true">1</span><p class="big-quote" style="color:#fff">Secure the air supply and lab space first.</p></li>
+      <li class="reveal"><span class="n" aria-hidden="true">2</span><p class="big-quote" style="color:#fff">Size every part for flow rate, not only pressure.</p></li>
+      <li class="reveal"><span class="n" aria-hidden="true">3</span><p class="big-quote" style="color:#fff">Build the optics on one rigid surface.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================== 14 · VIRTUAL LAB ===================== -->
+<section class="section" id="lab" aria-labelledby="lab-title">
+  <span class="wordmark" aria-hidden="true" data-text="LAB" style="right:-0.04em;top:0.05em"></span>
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">13 · Virtual lab</span>
+      <h2 id="lab-title">Try the nozzle yourself.</h2>
+      <p class="lead">Our flow simulator runs the same compressible-flow equations in your browser. Change the supply pressure or the nozzle shape and watch the flow regime, a simulated schlieren view and the numbers update.</p>
+    </div>
+    <div class="lab-frame reveal" id="lab-frame">
+      <div class="lab-placeholder">
+        <p>The simulator opens full screen on phones, and loads right here on larger screens.</p>
+        <a class="btn btn--primary" href="lab/simulator.html">Open the virtual lab <svg aria-hidden="true"><use href="#i-external"/></svg></a>
+      </div>
+    </div>
+    <ul class="grid grid-4 lab-feats" style="list-style:none;padding:0">
+      <li class="card reveal"><h3 style="font-size:1.0625rem">Operating point</h3><p>Pick a supply pressure, or a preset from our test days.</p></li>
+      <li class="card reveal" style="--d:60ms"><h3 style="font-size:1.0625rem">Nozzle geometry</h3><p>Change the throat and exit size and see the design Mach number move.</p></li>
+      <li class="card reveal" style="--d:120ms"><h3 style="font-size:1.0625rem">Schlieren view</h3><p>A simulated schlieren image of the jet, with the knife edge horizontal or vertical.</p></li>
+      <li class="card reveal" style="--d:180ms"><h3 style="font-size:1.0625rem">Model, not data</h3><p>It assumes ideal flow except across shocks, so use it to predict, then compare with our measurements.</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== 15 · WHAT'S NEXT ===================== -->
+<section class="section section--tint" id="next" aria-labelledby="next-title">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">14 · What's next</span>
+      <h2 id="next-title">This rig is ready to become a Gas Dynamics lab.</h2>
+      <p class="lead">The hardware works. What is left is a finished lab handout and a few upgrades that would make the measurements sharper.</p>
+    </div>
+    <div class="split" style="align-items:start">
+      <div class="card reveal">
+        <span class="chip chip--wip">Work in progress: draft procedure, the lab handout is not finished</span>
+        <h3 style="margin:14px 0 16px">How a student would run it</h3>
+        <ol class="procedure">
+          <li class="safety"><span><strong>Safety first.</strong> Wear ear and eye protection; the jet is loud and very fast.</span></li>
+          <li><span>Set the compressor to a supply pressure with the valve closed.</span></li>
+          <li><span>Start the DAQ program in LabVIEW.</span></li>
+          <li><span>Open the valve and record supply pressure, wall-tap pressure and temperatures for at least 10 s.</span></li>
+          <li><span>Film the exit with the schlieren system.</span></li>
+          <li><span>Repeat at 80, 100 and 130 psig to cover over-expanded, design and under-expanded flow. With our line losses, a perfectly expanded jet needs about 112 psig in the tanks.</span></li>
+          <li><span>Compute the Mach number from the measured pressure ratio and compare it with theory.</span></li>
+        </ol>
+        <p class="source" style="margin-top:16px">Lab needs: a compressor that reaches at least 130 psi, at least 60 gallons of storage (for runs of 10 s or more), ear and eye protection, and a laptop with LabVIEW.</p>
+      </div>
+      <ul class="grid grid-2" style="list-style:none;padding:0;margin:0">
+        <li class="card reveal"><h3 style="font-size:1.125rem">Instrumentation</h3><p>A thrust load cell or accelerometer, a mass flow meter, more wall taps and an exit pitot probe.</p></li>
+        <li class="card reveal" style="--d:60ms"><h3 style="font-size:1.125rem">Stagnation conditions</h3><p>A settling chamber with its own transmitter and thermocouple, which would also measure the line losses directly.</p></li>
+        <li class="card reveal"><h3 style="font-size:1.125rem">Pressure control</h3><p>A regulator rated for at least 500 SCFM, to reach the shock-in-nozzle cases below about 11 psig.</p></li>
+        <li class="card reveal" style="--d:60ms"><h3 style="font-size:1.125rem">Longer runs</h3><p>A throat of about 40 mm² uses a third of the air and gives runs about 3 times longer.</p></li>
+        <li class="card reveal"><h3 style="font-size:1.125rem">Better schlieren</h3><p>A rigid optical rail, a brighter LED with a slit, a high-speed camera, and video synced with the DAQ.</p></li>
+        <li class="card reveal" style="--d:60ms"><h3 style="font-size:1.125rem">Nozzle, code and handout</h3><p>A smoother or machined metal nozzle with side windows, ANSYS simulations, a LabVIEW state machine, and a finished lab handout with Dr. Rory Roberts.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 16 · EXPO ===================== -->
+<section class="section" id="expo" aria-labelledby="expo-title">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">15 · At the expo</span>
+      <h2 id="expo-title">Mach 1, 2 and 3 you can&nbsp;hold.</h2>
+      <p class="lead">Three small demo nozzles share the same 0.25 in throat and 3/4 NPT inlet, so the area ratio alone sets the exit Mach number.</p>
+    </div>
+    <article class="card expo-card reveal">
+      <img src="img/expo-nozzles-1400.webp" srcset="img/expo-nozzles-800.webp 800w, img/expo-nozzles-1400.webp 1400w" sizes="(min-width: 960px) 56vw, 92vw" width="1400" height="711" loading="lazy" decoding="async" alt="Renders and cross sections of three demo nozzles for Mach 1, 2 and 3. All have the same throat; the Mach 2 and Mach 3 nozzles have progressively longer, wider diverging sections.">
+      <div class="expo-body">
+        <h3>Display nozzles</h3>
+        <p>We planned to run them live at the Expo, but the compressor we were going to use failed, so the live demo was scrapped. The nozzles still work as display pieces on their own.</p>
+        <p style="margin-bottom:0"><strong>Print your own (STL files):</strong></p>
+        <ul class="downloads">
+          <li><a href="downloads/Expo-Nozzle-Mach-1.stl" download><svg aria-hidden="true"><use href="#i-download"/></svg>Expo nozzle, Mach 1<span class="size">STL, 2.6 MB</span></a></li>
+          <li><a href="downloads/Expo-Nozzle-Mach-2.stl" download><svg aria-hidden="true"><use href="#i-download"/></svg>Expo nozzle, Mach 2<span class="size">STL, 6.8 MB</span></a></li>
+          <li><a href="downloads/Expo-Nozzle-Mach-3.stl" download><svg aria-hidden="true"><use href="#i-download"/></svg>Expo nozzle, Mach 3<span class="size">STL, 6.8 MB</span></a></li>
+          <li><a href="downloads/Lab-Nozzle-Planar-Mach-2.stl" download><svg aria-hidden="true"><use href="#i-download"/></svg>Lab nozzle, planar Mach 2<span class="size">STL, 233 KB</span></a></li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ===================== 17 · TEAM ===================== -->
+<section class="section section--tint" id="team" aria-labelledby="team-title">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">16 · The team</span>
+      <h2 id="team-title">Who built it.</h2>
+      <p class="lead">Four Tennessee Tech mechanical engineering seniors, advised by Dr. Udit Sharma.</p>
+    </div>
+    <figure class="figure team-photo reveal">
+      <img src="img/team-1400.webp" srcset="img/team-800.webp 800w, img/team-1400.webp 1400w" sizes="(min-width: 1250px) 1200px, 92vw" width="1400" height="1050" loading="lazy" decoding="async" alt="The four team members standing in front of the Tennessee Tech seal.">
+      <figcaption>Left to right: John Goins, Raj Patel, Zachary Fisher and Allyson Holman.</figcaption>
+    </figure>
+    <ul class="grid grid-4 people" style="list-style:none;padding:0">
+      <li class="card person reveal"><h3>John Goins</h3><p class="role">Equipment selection</p><p class="exp">Pressure calculations and testing</p><a class="li-link" href="https://www.linkedin.com/in/jogo2004/" rel="noopener"><svg aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn<span class="visually-hidden">: John Goins</span></a></li>
+      <li class="card person reveal" style="--d:60ms"><h3>Zachary Fisher</h3><p class="role">Fabrication</p><p class="exp">3D printing and hands-on building</p><a class="li-link" href="https://www.linkedin.com/in/zachary-a-fisher/" rel="noopener"><svg aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn<span class="visually-hidden">: Zachary Fisher</span></a></li>
+      <li class="card person reveal" style="--d:120ms"><h3>Allyson Holman</h3><p class="role">Testing and management</p><p class="exp">Project administration and schlieren</p><a class="li-link" href="https://www.linkedin.com/in/allyson-holman/" rel="noopener"><svg aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn<span class="visually-hidden">: Allyson Holman</span></a></li>
+      <li class="card person reveal" style="--d:180ms"><h3>Raj Patel</h3><p class="role">Data acquisition</p><p class="exp">LabVIEW and data collection</p><a class="li-link" href="https://www.linkedin.com/in/raj-patel2026/" rel="noopener"><svg aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn<span class="visually-hidden">: Raj Patel</span></a></li>
+    </ul>
+    <div class="grid grid-2 ack">
+      <div class="card reveal"><span class="chip">Faculty advisor</span><h3 style="margin-top:10px">Dr. Udit Sharma</h3><p style="margin:0">Department of Mechanical Engineering, Tennessee Technological University</p></div>
+      <div class="card reveal" style="--d:60ms"><h3>Acknowledgements</h3><p style="margin:6px 0 0">Thank you to everyone who lent us time, space and equipment:</p><ul><li>Dr. Udit Sharma</li><li>Dr. Austin Andrews</li><li>Dr. Ethan Languri</li><li>Jeff Randolph</li><li>Aaron Tuk</li></ul></div>
+    </div>
+  </div>
 </section>
 
 </main>
 
-<footer>
-  <div class="wrap">
-    <p><b>Acknowledgments:</b> Dr. Udit Sharma, Dr. Andrews, Dr. Languri, Jeff Randolph and Aaron Tuk.</p>
-    <p>Reference: J. D. Anderson, <i>Modern Compressible Flow</i>, 3rd ed. McGraw-Hill, 2003.</p>
-    <p>Department of Mechanical Engineering, Tennessee Technological University · Senior Design, Fall 2026</p>
+<footer class="site-footer on-dark">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <img class="footer-logo" src="img/tntech-logo-white.svg" width="260" height="63" alt="Tennessee Tech" loading="lazy">
+        <p><strong style="color:#fff">Design and Implementation of a Compressible Flow Lab using a Converging-Diverging Nozzle</strong></p>
+        <p>ME 4420 Senior Design 2 · Department of Mechanical Engineering · Tennessee Technological University · Fall 2026</p>
+        <p>Team: <a href="https://www.linkedin.com/in/jogo2004/" rel="noopener">John Goins</a>, <a href="https://www.linkedin.com/in/zachary-a-fisher/" rel="noopener">Zachary Fisher</a>, <a href="https://www.linkedin.com/in/allyson-holman/" rel="noopener">Allyson Holman</a>, <a href="https://www.linkedin.com/in/raj-patel2026/" rel="noopener">Raj Patel</a>. Advisor: Dr. Udit Sharma.</p>
+        <p class="source" style="color:#CBBFE0">Reference: J. D. Anderson, <cite>Modern Compressible Flow</cite>, 3rd ed., McGraw-Hill, 2003.</p>
+      </div>
+      <div>
+        <h2>Downloads</h2>
+        <ul class="downloads">
+          <li><a href="downloads/CD-Nozzle-Final-Report.pdf"><svg aria-hidden="true"><use href="#i-download"/></svg>Final report (draft)<span class="size">PDF, 2.6 MB</span></a></li>
+          <li><a href="downloads/CD-Nozzle-Poster.pdf"><svg aria-hidden="true"><use href="#i-download"/></svg>Poster<span class="size">PDF, 0.9 MB</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Share this page</h2>
+        <img class="qr" src="img/qr-code.svg" width="148" height="148" loading="lazy" alt="QR code linking to alholman4275-maker.github.io/cd-nozzle">
+        <p style="margin-top:10px;font-size:0.875rem">alholman4275-maker.github.io/cd-nozzle</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Images and video by the project team. Fonts: PT Sans and Arvo (SIL Open Font License).</span>
+      <a class="to-top" href="#top"><svg aria-hidden="true" width="18" height="18"><use href="#i-up"/></svg>Back to top</a>
+    </div>
   </div>
 </footer>
 
-<script>
-(function(){var b=document.querySelector('.sch');if(!b)return;var n=1;
-function go(k){n=Math.max(1,Math.min(4,k));b.setAttribute('data-step',n);
-b.querySelectorAll('[data-go]').forEach(function(x){x.toggleAttribute('aria-current',+x.dataset.go===n);if(+x.dataset.go===n)x.setAttribute('aria-current','step')});}
-b.querySelector('.prev').onclick=function(){go(n-1)};b.querySelector('.next').onclick=function(){go(n+1)};
-b.querySelectorAll('[data-go]').forEach(function(x){x.onclick=function(){go(+x.dataset.go)}});go(1);})();
-</script>
+<dialog class="lightbox" id="lightbox" aria-labelledby="lb-title">
+  <div class="lb-head"><h2 id="lb-title">Video</h2><button class="lb-close" type="button" aria-label="Close video"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="lb-video"><video controls playsinline preload="none"></video></div>
+  <div class="lb-image" hidden></div>
+  <div class="lb-body"></div>
+</dialog>
+
+<script src="js/site.js" defer></script>
 </body>
 </html>
